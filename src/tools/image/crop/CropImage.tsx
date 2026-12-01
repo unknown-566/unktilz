@@ -422,7 +422,7 @@ export default function CropImage() {
   );
 
   return (
-    <Workbench preview={settings}>
+    <Workbench preview={settings} sheet={false}>
       <Panel
         // i18n-ignore: a file name and its size
         title={`${item.file.name} · ${fmtNum(d.w)} × ${fmtNum(d.h)} px`}

@@ -83,7 +83,14 @@ export function Viewport3D(p: Props) {
 
   useEffect(() => {
     const el = host.current!;
-    let mode: 'none' | 'orbit' | 'paint' = 'none';
+    let mode: 'none' | 'orbit' | 'paint' | 'pinch' = 'none';
+    // Fingers on the figure: a second one turns a stroke into a pinch (zoom) that also turns it.
+    const touches = new Map<number, { x: number; y: number }>();
+    let pinch = { dist: 0, x: 0, y: 0 };
+    const pinchState = () => {
+      const [a, b] = [...touches.values()];
+      return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
     let stroke: Stroke | null = null;
     let moved = 0;
     let last = { x: 0, y: 0 };
@@ -96,6 +103,18 @@ export function Viewport3D(p: Props) {
     };
 
     const down = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) {
+          // The first finger may have started a dab: take it back, this is a zoom.
+          stroke?.cancel();
+          stroke = null;
+          capture(el, e);
+          pinch = pinchState();
+          mode = 'pinch';
+          return;
+        }
+      }
       if (mode !== 'none') return;
       capture(el, e);
       moved = 0;
@@ -126,6 +145,15 @@ export function Viewport3D(p: Props) {
     const move = (e: PointerEvent) => {
       const s = scene.current;
       if (!s) return;
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (mode === 'pinch') {
+        if (touches.size < 2) return;
+        const now = pinchState();
+        s.zoom(pinch.dist / now.dist);
+        s.orbit(-(now.x - pinch.x) * 0.01, -(now.y - pinch.y) * 0.01);
+        pinch = now;
+        return;
+      }
       if (mode === 'orbit') {
         moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y);
         s.orbit(-(e.clientX - last.x) * 0.01, -(e.clientY - last.y) * 0.01);
@@ -137,7 +165,13 @@ export function Viewport3D(p: Props) {
       showCursor(hit);
     };
 
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      touches.delete(e.pointerId);
+      if (mode === 'pinch') {
+        // Lifting one finger of two ends the pinch; nothing more happens until both are up.
+        if (touches.size === 0) mode = 'none';
+        return;
+      }
       if (mode === 'paint' && stroke) {
         const msg = stroke.end();
         if (msg) props.current.onMessage?.(msg);

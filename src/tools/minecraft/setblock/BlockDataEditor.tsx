@@ -1,3 +1,4 @@
+import { isTouch } from '../../../lib/touch';
 import { useRef, useState } from 'react';
 import { Help } from '../../../components/Help';
 import { Segmented } from '../../../components/ui';
@@ -95,7 +96,8 @@ export function BlockDataEditor({ block, data, onChange }: { block: string; data
     const r = change(value, start, end);
     setValue(active, r.next);
     setTimeout(() => {
-      el?.focus();
+      // On a phone that would open the keyboard after every format button.
+      if (!isTouch) el?.focus();
       el?.setSelectionRange(r.selStart, r.selEnd);
     }, 0);
   };

@@ -1,8 +1,15 @@
 import { getOutputs } from './blobs';
 import type { Job } from './store';
 import { fmtNum, t } from '../lib/i18n-core';
+import { isNative } from '../lib/platform';
 
+/** Saves a result: a download in the browser, a file in Documents/unktilz in the Android app. */
 export function saveBlob(blob: Blob, name: string) {
+  if (isNative) {
+    // Loaded on first save only, so the browser build never carries the plugins' code up front.
+    void import('../lib/nativeSave').then((m) => m.saveNative(blob, name));
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

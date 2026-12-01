@@ -852,6 +852,7 @@ export default function GifMaker() {
 
   return (
     <Workbench
+      sheet={false}
       preview={preview}
       output={output}
     >

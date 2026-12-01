@@ -694,7 +694,7 @@ export default function BgRemover() {
   );
 
   return (
-    <Workbench preview={preview}>
+    <Workbench preview={preview} sheet={false}>
       <DropZone
         title={img ? img.name : t('Drop a picture here')}
         button={img ? t('Use another picture') : t('Choose a picture')}

@@ -1,3 +1,4 @@
+import { isTouch } from '../../../lib/touch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SavedPanel, UndoBar } from '../../../components/SavedPanel';
 import { useAutosave } from '../../../lib/saved';
@@ -228,7 +229,8 @@ export default function SummonGenerator() {
     const r = change(value, start, end);
     setValue(active, r.next);
     setTimeout(() => {
-      el?.focus();
+      // On a phone that would open the keyboard after every format button.
+      if (!isTouch) el?.focus();
       el?.setSelectionRange(r.selStart, r.selEnd);
     }, 0);
   };

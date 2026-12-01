@@ -1,3 +1,4 @@
+import { isTouch } from '../../../lib/touch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Help } from '../../../components/Help';
@@ -448,7 +449,7 @@ export default function SkinEditor() {
           />
           </div>
           <div className="sk-status mono" aria-live="polite">
-            {message ? <span className="sk-msg">{message}</span> : <span className="muted">{hoverInfo || t('Drag on the figure to paint · drag beside it (or right-drag) to turn · scroll to zoom')}</span>}
+            {message ? <span className="sk-msg">{message}</span> : <span className="muted">{hoverInfo || (isTouch ? t('Drag on the figure to paint · drag beside it to turn · pinch to zoom') : t('Drag on the figure to paint · drag beside it (or right-drag) to turn · scroll to zoom'))}</span>}
           </div>
           <div className="seg sk-views" role="group" aria-label={t('Camera')}>
             {(

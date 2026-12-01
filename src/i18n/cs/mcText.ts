@@ -299,4 +299,8 @@ export default {
   'Write the message first.': 'Nejdřív napište zprávu.',
   'Write the text first.': 'Nejdřív napište text.',
   'Write the title first.': 'Nejdřív napište titulek.',
+  'Tap a word, then another to pick everything between them. With nothing picked, the whole text is formatted.': 'Klepněte na slovo a pak na další, vybere se všechno mezi nimi. Když není vybráno nic, naformátuje se celý text.',
+  'Tap a word, then another to pick everything between them. With nothing picked, the code goes where the cursor is.': 'Klepněte na slovo a pak na další, vybere se všechno mezi nimi. Když není vybráno nic, kód se vloží tam, kde je kurzor.',
+  'Words to format': 'Slova k naformátování',
+  'pick nothing': 'zrušit výběr',
 } as Record<string, string>;

@@ -213,6 +213,17 @@ export function QueueRail() {
 
   return (
     <div className="rail-slot">
+      {/* Phones: the open queue covers the page; a tap beside it closes it (hidden on a PC). */}
+      {open && (
+        <div
+          className="rail-backdrop"
+          aria-hidden="true"
+          onClick={() => {
+            setPinned(false);
+            setHover(false);
+          }}
+        />
+      )}
       <aside
         className={`rail${open ? ' open' : ''}${open && !pinned ? ' floating' : ''}`}
         aria-label={t('Queue')}
@@ -243,6 +254,8 @@ export function QueueRail() {
             aria-label={pinned ? t('Unpin queue panel') : t('Pin queue panel open')}
           >
             <LayersIcon />
+            {/* Phones show the queue as one button: how many jobs are running (hidden on a PC). */}
+            {(active > 0 || jobs.length > 0) && <span className="rail-badge">{active || jobs.length}</span>}
           </button>
           {open && (
             <div className="rail-label">

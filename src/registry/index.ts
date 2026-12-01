@@ -1,5 +1,6 @@
 import type { Category, Opts, Tool } from './types';
 import { getLang, t } from '../lib/i18n-core';
+import { isNative } from '../lib/platform';
 
 export type { Category, Opts, Tool } from './types';
 export { isNew, NEW_DAYS } from './types';
@@ -26,6 +27,7 @@ const catIndex = (c: Category) => CATEGORIES.findIndex((x) => x.id === c);
 
 export const tools: Tool[] = Object.values(modules)
   .map((m) => m.default)
+  .filter((tt) => !(isNative && tt.desktopOnly))
   .sort((a, b) => catIndex(a.category) - catIndex(b.category) || a.order - b.order || a.name.localeCompare(b.name));
 
 const bySlug = new Map<string, Tool>();

@@ -2,6 +2,30 @@
 
 What changed in each version of unktilz. Version numbers go up like this: the middle number for new features, the last number for fixes.
 
+## [1.29.0] - 2026-12-01
+
+- unktilz as an Android app (APK): build it with `npm run android:apk` and install it on your phone
+- In the app, results are saved to the phone's Documents/unktilz folder and can be shared
+- The site fits phones: the queue is a button in the corner, categories scroll sideways, editors stack
+- The app updates itself: a new version is offered in the app and installs with one tap
+- Easier with a finger: pinch to zoom the skin editor and the seed map, bigger buttons, no zooming in on text fields
+- On phones the preview is a bar at the bottom: swipe it up to see it. Text to format is picked by tapping words
+
+### Added
+- Android app (Capacitor 8): the built site runs inside the app, with its own icon and splash screen. `npm run android:apk` builds it and copies `release/unktilz.apk`, `npm run android:open` opens the project in Android Studio. See README → "Android app (APK)".
+- In the app, saving a result writes it to Documents/unktilz (big files in pieces) and shows a bubble with the file's name and a Share button. The phone's Back button goes back a page, and on the first page closes the app.
+- The app's own updates: it checks GitHub's latest release when it opens and every 30 minutes, and a card offers a newer version. Update downloads the APK with progress and opens Android's installer (the first time, Android asks to let unktilz install apps). Settings → Check for updates works in the app too. Every APK is signed with the same key, so updates install over the app and keep what's saved. `npm run android:release` publishes a version.
+- Phone layout (screens up to 700px wide): the header is one row with a magnifier button for search, and the queue is a round button in the corner (with the number of jobs) that slides the panel in over the page. The home page's categories become a row of chips that scrolls sideways, tools are one column, and editors (workbench tools, skin editor, seed map) put their parts one under the other. The PC layout doesn't change.
+- Touch screens: two fingers zoom the skin editor's figure (and turn it) and pinch-zoom and pan the seed map. Painting and moving the map no longer scroll the page. Buttons that only appeared under the mouse (pin a tool, remove a page or photo) are always shown. A tap anywhere on a file box opens the file picker, and "Drop … here" / Ctrl+V hints are left out. The skin editor's hint talks about fingers.
+- Phones: tools with a preview beside the editor show it in a sheet at the bottom of the screen. Swipe its bar up or tap it to see the preview and the command, swipe down or tap again to hide it; the queue button moves above the bar. Tools where the preview is where you work (crop, resize, audio cutter, background remover, GIF maker) keep it in the page.
+- Touch screens: in the text formatting bars (tellraw, MOTD, colour codes, server list, give, summon, setblock signs, the pack description) the text's words are chips: tap one, then another to pick everything between them, and the formatting goes on exactly that. The format buttons no longer open the keyboard each time.
+- Crop image: a press near the box's corner or edge (a little inside or outside) grabs that corner or edge, so you don't have to hit the small handle. With a finger, a press away from the box moves its nearest corner or edge instead of starting a new box, so a missed handle no longer throws the crop away. With a mouse, dragging far from the box still draws a new one.
+- Phones: text fields use 16px text, so iPhones no longer zoom the page in on every tap into one. The breadcrumb's home link, enchant chips, the text-colour toolbar, swatches, colour sliders and the bitwise examples got finger-sized.
+
+### Changed
+- In the app, the resource pack maker's sounds, languages and panorama and the GIF maker's links ask Mojang's and catbox's servers directly, as there's no start.bat server on a phone. GIF uploads show no progress there.
+- The app leaves out the Video & audio downloader (it needs yt-dlp on a computer).
+
 ## [1.28.0] - 2026-11-16
 
 - New category: Everyday

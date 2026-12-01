@@ -75,6 +75,31 @@ export function CropBox({
     }
     drag.current = { mode, sx: e.clientX, sy: e.clientY, start: rect, scale: m.scale, ax: (e.clientX - m.left) * m.scale, ay: (e.clientY - m.top) * m.scale };
   };
+  /**
+   * What a press grabs. Near an edge or corner (inside or outside the box) it's that edge or corner,
+   * so a finger that lands a little off still resizes. With a finger, a press away from the box
+   * grabs its nearest corner or edge too: drawing a new box there would throw away the one set up.
+   * With a mouse, a press far from the box draws a new one.
+   */
+  const pick = (e: PointerEvent): Drag['mode'] => {
+    const m = measure();
+    const touch = e.pointerType !== 'mouse';
+    const reach = touch ? 32 : 10;
+    const L = m.left + rect.x / m.scale;
+    const R = m.left + (rect.x + rect.w) / m.scale;
+    const T = m.top + rect.y / m.scale;
+    const B = m.top + (rect.y + rect.h) / m.scale;
+    const { clientX: x, clientY: y } = e;
+    // Inside a small box the edge zones would cover all of it: leave the middle for moving.
+    const inX = Math.min(reach, (R - L) / 4);
+    const inY = Math.min(reach, (B - T) / 4);
+    const hz = x < L + inX && x < (L + R) / 2 ? 'w' : x > R - inX && x > (L + R) / 2 ? 'e' : '';
+    const vt = y < T + inY && y < (T + B) / 2 ? 'n' : y > B - inY && y > (T + B) / 2 ? 's' : '';
+    const h = (vt + hz) as Handle | '';
+    if (!h) return 'move';
+    const far = x < L - reach || x > R + reach || y < T - reach || y > B + reach;
+    return far && !touch ? 'draw' : h;
+  };
   const onMove = (e: PointerEvent) => {
     const d = drag.current;
     if (!d) return;
@@ -106,7 +131,7 @@ export function CropBox({
       tabIndex={0}
       role="group"
       aria-label={t('Crop area: drag to move it, drag its corners and edges to resize it, arrow keys move it (Shift for 10 px)')}
-      onPointerDown={(e) => begin(e, 'draw')}
+      onPointerDown={(e) => begin(e, pick(e))}
       onPointerMove={onMove}
       onPointerUp={end}
       onPointerCancel={end}
@@ -117,12 +142,12 @@ export function CropBox({
       <div
         className={`crop-box${circle ? ' round' : ''}`}
         style={{ left: pct(rect.x, W), top: pct(rect.y, H), width: pct(rect.w, W), height: pct(rect.h, H) }}
-        onPointerDown={(e) => begin(e, 'move')}
       >
         <span className="crop-third v1" />
         <span className="crop-third v2" />
         <span className="crop-third h1" />
         <span className="crop-third h2" />
+        {/* Pressing a handle itself wins over pick()'s zones (the same handle, except on a tiny box). */}
         {HANDLES.map((h) => (
           <span key={h} className={`crop-handle ${h}`} aria-hidden onPointerDown={(e) => begin(e, h)} title={t(HANDLE_NAMES[h])} />
         ))}

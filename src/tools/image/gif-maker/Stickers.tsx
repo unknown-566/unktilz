@@ -1,3 +1,4 @@
+import { isTouch } from '../../../lib/touch';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import type { SavedItem } from '../../../lib/saved';
 import { Segmented } from '../../../components/ui';
@@ -152,7 +153,7 @@ export function StickerPicker({
             onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setOver(false)}
             onDrop={drop}
           >
-            <div className="drop-title">{t('Drop a sticker here')}</div>
+            {!isTouch && <div className="drop-title">{t('Drop a sticker here')}</div>}
             <button type="button" className="btn btn-sm" onClick={() => file.current?.click()}>
               {t('Choose a sticker')}
             </button>

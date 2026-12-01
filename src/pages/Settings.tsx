@@ -1,14 +1,18 @@
 import { HomeCrumb } from '../components/HomeCrumb';
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { GoLink } from '../components/Transition';
 import { UpdateCheck } from '../components/UpdateCheck';
 import { APP_VERSION } from '../lib/updates';
+import { isNative } from '../lib/platform';
 import { LookSection, ThemeSection } from './settings/Looks';
 import { getLang, t, tn } from '../lib/i18n';
 import { switchLang } from '../lib/switchLang';
 import { setAutoDownload, useAutoDownload, type AutoDownload } from '../lib/autoDownload';
 import { CATEGORIES, queueTools } from '../registry';
 import { CategoryIcon } from '../components/icons';
+
+// The Android app updates itself from GitHub releases (loaded only there).
+const AppUpdateCheck = lazy(() => import('../components/AppUpdateCheck'));
 
 export default function Settings() {
   const lang = getLang();
@@ -53,7 +57,13 @@ export default function Settings() {
       <AutoDownloadSection />
 
       <section className="panel" aria-label={t('Updates')}>
-        <UpdateCheck />
+        {isNative ? (
+          <Suspense fallback={null}>
+            <AppUpdateCheck />
+          </Suspense>
+        ) : (
+          <UpdateCheck />
+        )}
       </section>
 
       <section className="panel" aria-labelledby="set-about">

@@ -8340,6 +8340,49 @@ canvas.rs-pic {
     animation: none;
   }
 }
+/* The Android app's update (src/components/AppUpdateNotice.tsx): the download's progress. */
+.app-update-progress {
+  position: relative;
+  flex: 1;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.app-update-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: width 200ms linear;
+}
+.app-update-progress span {
+  position: relative;
+}
+.app-update-notice .update-notice-actions,
+.app-update-box .update-notice-actions {
+  flex-wrap: wrap;
+}
+.app-update-notice .update-notice-actions > .update-notice-text,
+.app-update-box .update-notice-actions > .update-notice-text {
+  flex-basis: 100%;
+  margin-top: 0 !important;
+}
+.app-update-error {
+  color: var(--danger) !important;
+}
+@media (max-width: 700px) {
+  /* Above the queue button. */
+  .update-notice {
+    right: 16px;
+    left: 16px;
+    width: auto;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
 
 /* House at the start of the breadcrumb: the way back home. */
 .crumbs {
@@ -8709,6 +8752,68 @@ a.btn[aria-disabled='true'] {
     100% {
       opacity: 0;
     }
+  }
+}
+
+/* Android app: the bubble after a result is saved (src/components/SavedToast.tsx). */
+.saved-toast {
+  position: fixed;
+  z-index: 210;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+  animation: saved-toast-in 220ms var(--ease-out) both;
+}
+.saved-toast.is-error {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+.saved-toast-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.saved-toast.is-error .saved-toast-text {
+  color: var(--danger);
+}
+.saved-toast-text small {
+  color: var(--muted);
+  font-family: var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-toast-btn {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 calc(13px * var(--text-scale, 1)) var(--mono);
+}
+@keyframes saved-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saved-toast {
+    animation: none;
   }
 }
 
@@ -10211,7 +10316,7 @@ a.btn[aria-disabled='true'] {
 /* Unit & currency converter */
 .uc-row {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
   gap: 12px;
 }
@@ -10491,4 +10596,425 @@ a.btn[aria-disabled='true'] {
   .ck-laps li {
     animation: none;
   }
+}
+
+/* ================= Phones (1.30): narrow screens, the iPhone / Android app ================= */
+
+/* Desktop: the phone-only parts of the queue stay out of the way. */
+.rail-backdrop,
+.rail-badge {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  /* ---- header: one row, search is a magnifier button (the home page has its own search box) ---- */
+  .header-inner {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+  .logo {
+    min-height: 40px;
+  }
+  .find-bar {
+    flex: none;
+    width: 40px;
+    min-width: 0;
+    max-width: none;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+    margin-left: auto;
+  }
+  .find-bar .find-text {
+    display: none;
+  }
+  .nav a.nav-link[href="/"] {
+    display: none;
+  }
+  .kbd,
+  .find-bar .kbd {
+    display: none;
+  }
+  .nav {
+    gap: 10px;
+    font-size: calc(12px * var(--text-scale, 1));
+  }
+  .nav a.nav-link[href='/request'] {
+    display: none;
+  }
+  .theme-btn {
+    padding: 0 10px;
+  }
+
+  /* ---- queue: a round button in the corner; tapped, the panel slides over the page ---- */
+  .rail-slot {
+    width: 0;
+  }
+  .rail {
+    position: fixed;
+    top: auto;
+    left: auto;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    width: 60px;
+    height: 60px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--rail-shadow);
+  }
+  .rail:not(.open) .rail-head {
+    padding: 7px;
+    border-bottom: 0;
+  }
+  .rail:not(.open) .rail-jobs,
+  .rail:not(.open) .rail-tip {
+    display: none;
+  }
+  .rail.open {
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: 0;
+    width: min(340px, calc(100vw - 48px));
+    height: auto;
+    border-radius: 0 16px 16px 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .rail-btn {
+    position: relative;
+  }
+  .rail-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 600 11px var(--mono);
+  }
+  .rail.open .rail-badge {
+    display: none;
+  }
+  .rail:not(.open) .rail-badge {
+    display: grid;
+  }
+  .rail-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  /* The last things on a page stay above the queue button. */
+  .scroll > main {
+    padding-bottom: 72px;
+  }
+
+  /* ---- page widths ---- */
+  .wrap,
+  .footer-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .wrap {
+    padding-top: 20px;
+  }
+  .panel {
+    padding: 16px;
+  }
+
+  /* ---- home ---- */
+  .hero-inner {
+    padding: 36px 16px 32px;
+    gap: 16px;
+  }
+  .lede {
+    font-size: calc(16px * var(--text-scale, 1));
+  }
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 16px;
+  }
+  /* The category list becomes one row of chips that scrolls sideways, pinned under the header. */
+  .cat-nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-direction: row;
+    gap: 6px;
+    margin: 0 -16px;
+    padding: 8px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .cat-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-mark,
+  .cat-label {
+    display: none;
+  }
+  .cat-item {
+    width: auto;
+    flex: none;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .cat-item[aria-pressed='true'],
+  .cat-nav:not(:has(.cat-mark)) .cat-item[aria-pressed='true'] {
+    background: var(--raise);
+    border-color: var(--accent-text);
+    box-shadow: none;
+  }
+  .home-list {
+    gap: 32px;
+  }
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---- tool pages: editor and preview one under the other ---- */
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .wb-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* ---- skin editor: the 3D model on top, the tools in a row under it ---- */
+  .sk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sk-tools,
+  .sk-stage {
+    position: static;
+  }
+  .sk-stage {
+    order: -1;
+  }
+  .sk-3d {
+    height: 70vw;
+    min-height: 260px;
+  }
+  .sk-side {
+    display: flex;
+    flex-direction: column;
+  }
+  .sk-toolgrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .sk-open-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---- rows too wide for a phone: they wrap ---- */
+  .en-row {
+    flex-wrap: wrap;
+  }
+  .give-equip {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .uc-pick {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) 5ch minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  /* ---- seed map: the map on top ---- */
+  .sm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-main {
+    position: static;
+    order: -1;
+  }
+  .sm-map {
+    height: 62vh;
+    min-height: 300px;
+  }
+}
+
+/* ---- touch: no mouse to hover with ---- */
+/* Painting, turning and moving the map take the finger instead of scrolling the page. */
+.sk-3d:not(.sk-3d-mini),
+.sk-2d canvas,
+.sm-map canvas {
+  touch-action: none;
+}
+/* The star on a tool card shows up under the mouse; on a phone (some report a hover, e.g. with a
+   pen) it's always there, and finger-sized. */
+@media (hover: none), (pointer: coarse), (max-width: 700px) {
+  .card-wrap .pin {
+    opacity: 1;
+    transform: none;
+    width: 40px;
+    height: 40px;
+    top: 7px;
+    right: 7px;
+  }
+}
+@media (hover: none) {
+  /* Buttons that only show up under the mouse stay visible on touch. */
+  .gm-mine .gm-mine-x,
+  .pg-card .pg-actions,
+  .pg-slot .pg-cut {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (max-width: 700px) {
+  /* 16px in fields: with less, iPhones zoom the page in on every tap into one. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* Finger-sized targets where the desktop ones are small. */
+  .crumbs a.crumb-home {
+    margin: -10px -8px -10px -10px;
+    padding: 10px;
+  }
+  .en-item,
+  .mini-toolbar .seg button {
+    min-height: 40px;
+  }
+  .mini-toolbar .swatch-btn,
+  .sk-swatch {
+    width: 36px;
+    height: 36px;
+    min-height: 36px !important;
+  }
+  .bw-example,
+  .bw-copy {
+    min-height: 36px;
+  }
+  .cp-range {
+    height: 28px;
+  }
+  .gr-dirs .btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* ---- workbench preview: a sheet at the bottom of a phone's screen (Workbench.tsx) ---- */
+.wb-handle {
+  display: none;
+}
+.wb-sheet-body {
+  display: contents;
+}
+@media (max-width: 700px) {
+  .wb-side.wb-sheet {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    max-height: 85dvh;
+    overflow: hidden;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.35);
+    /* Closed: only the bar shows. */
+    transform: translateY(calc(100% - 52px - env(safe-area-inset-bottom, 0px)));
+    transition: transform 280ms var(--ease-out), translate 280ms var(--ease-out);
+  }
+  .wb-side.wb-sheet.open {
+    transform: none;
+  }
+  .wb-sheet .wb-handle {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: calc(12px * var(--text-scale, 1));
+    touch-action: none;
+  }
+  .wb-grip {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--chip-line);
+  }
+  .wb-sheet .wb-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Room for the bar under the editor, and the queue button sits above the bar. */
+  .workbench:has(.wb-sheet) {
+    padding-bottom: 40px;
+  }
+  body:has(.wb-sheet) .rail:not(.open) {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.wb-sheet.open) .rail:not(.open) {
+    display: none;
+  }
+}
+
+/* ---- picking words to format with a finger (WordPicker.tsx) ---- */
+.word-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.word-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.word-chip {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--chip-line);
+  background: var(--bg);
+  font-size: calc(14px * var(--text-scale, 1));
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.word-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  color: var(--fg);
 }

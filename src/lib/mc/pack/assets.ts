@@ -1,6 +1,7 @@
 import { createStore, get, set } from 'idb-keyval';
 import { listVersions } from './vanilla';
 import { t } from '../../i18n-core';
+import { isNative } from '../../platform';
 
 /**
  * Minecraft's asset objects: the files that aren't in the client jar (sounds, sounds.json, languages
@@ -52,15 +53,26 @@ export function assetObject(hash: string): Promise<Uint8Array> {
     p = (async () => {
       const saved = await get<Uint8Array>(hash, store).catch(() => undefined);
       if (saved) return saved;
-      let res: Response;
+      const path = `${hash.slice(0, 2)}/${hash}`;
+      let ok: boolean;
+      let bytes: Uint8Array;
       try {
-        res = await fetch(`/mc-assets/${hash.slice(0, 2)}/${hash}`);
+        if (isNative) {
+          // The Android app has no /mc-assets pass-through: the phone asks Mojang's server itself.
+          const { nativeGetBytes } = await import('../../nativeHttp');
+          const res = await nativeGetBytes(`https://resources.download.minecraft.net/${path}`);
+          ok = res.status >= 200 && res.status < 300;
+          bytes = res.bytes;
+        } else {
+          const res = await fetch(`/mc-assets/${path}`);
+          ok = res.ok;
+          bytes = new Uint8Array(await res.arrayBuffer());
+        }
       } catch {
         throw new AssetsUnavailable(t('Mojang’s sound server can’t be reached. Check your internet connection.'));
       }
-      const bytes = new Uint8Array(await res.arrayBuffer());
       // A static host without the /mc-assets pass-through answers with its own page (or 404).
-      if (!res.ok || (await sha1(bytes)) !== hash) throw new AssetsUnavailable(t('The game’s sounds, languages and menu panorama come through the site’s own server, so open the site with start.bat.'));
+      if (!ok || (await sha1(bytes)) !== hash) throw new AssetsUnavailable(t('The game’s sounds, languages and menu panorama come through the site’s own server, so open the site with start.bat.'));
       if (bytes.length <= KEEP_BYTES) set(hash, bytes, store).catch(() => {});
       return bytes;
     })();

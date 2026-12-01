@@ -68,6 +68,33 @@ Things that don't work in this ffmpeg.wasm build (0.12.10), and what's used inst
 
 Other file libraries, all loaded only when a job needs them: pdf.js (`pdfjs-dist` 6, Apache-2.0) draws PDF pages (`src/lib/pdfjs.ts`; documents are closed with `closePdf`, since pdf.js 6 frees them through the loading task), pdf-lib (MIT) writes PDFs (only inside the compute worker, `src/workers/tasks/pdf.ts` and its neighbours, so it's downloaded once), libheif-js (LGPL-3.0) reads HEIC photos and utif2 (MIT) reads TIFF.
 
+## Android app (APK)
+
+The same site, built and put inside an Android app with [Capacitor](https://capacitorjs.com) (`capacitor.config.ts`, the Android project in `android/`).
+
+1. Install [Android Studio](https://developer.android.com/studio) and open it once, so it downloads the Android SDK. Its own Java is used, so nothing else is needed.
+   Without Android Studio: unzip a JDK 21 (e.g. Eclipse Temurin) to `%LOCALAPPDATA%\unktilz-android\jdk` and Google's command-line tools to `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`, then run `android --sdk=%LOCALAPPDATA%\Android\Sdk sdk install "platforms;android-36" "build-tools;36.0.0"` from its `bin` folder.
+2. `npm run android:apk` builds the site, copies it into `android/` and builds a debug APK, saved as `release/unktilz.apk`. `scripts/android.mjs` finds Android Studio's Java and the SDK when `JAVA_HOME` / `ANDROID_HOME` aren't set.
+3. Copy the APK to the phone and open it there. Android asks to allow installing apps from that source once.
+
+### Signing and updates
+
+Every APK is signed with the app's own key, so a newer one installs over the old one and keeps its saved data. `android/app/build.gradle` reads it from `%LOCALAPPDATA%\unktilz-android\signing.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which stays out of git. Make one with `keytool -genkeypair -keystore unktilz-release.jks -alias unktilz -keyalg RSA -keysize 4096 -validity 36500`. **Back up the `.jks` file and the properties file.** Without them no new version can install over the app, only after uninstalling it, and that loses the saved data. Without `signing.properties` Gradle signs with the computer's debug key.
+
+The app updates itself (`src/lib/appUpdate.ts`): when it opens and every 30 minutes it asks GitHub for the latest release (`/repos/unknown-566/unktilz/releases/latest`). When the tag (`v1.30.0`) is newer than the app and the release has `unktilz.apk` attached, a card offers it. **Update** downloads the APK with progress (`ApkUpdaterPlugin.java`, the app's own Capacitor plugin) and opens Android's installer. The first time, Android asks to let unktilz install apps. Settings → Check for updates does the same on demand.
+
+Publishing a version: `npm run android:release` builds the APK and creates the GitHub release `v<version>` with it, using that version's CHANGELOG entry as its text. It needs the GitHub CLI signed in once (`winget install GitHub.cli`, then `gh auth login`). Without it, upload `release/unktilz.apk` by hand on GitHub → Releases with the tag `v<version>`.
+
+`npm run android:sync` only copies the built site into `android/`. `npm run android:open` opens the project in Android Studio (to run it in an emulator or on a phone over USB). `node scripts/android-icons.mjs` draws the icons and splash screens again.
+
+What's different in the app (`isNative` in `src/lib/platform.ts`):
+
+- There's no local server. Tools with `desktopOnly: true` (the Video & audio downloader) are left out, and the `/mc-assets` and `/upload/*` requests go straight to Mojang and catbox through Capacitor's native HTTP (`src/lib/nativeHttp.ts`), which CORS doesn't apply to.
+- `saveBlob` (`src/queue/download.ts`) writes files to the phone's Documents/unktilz folder (`src/lib/nativeSave.ts`) and shows a bubble with a Share button (`src/components/SavedToast.tsx`).
+- The phone's Back button goes back a page (`src/components/NativeHost.tsx`).
+- Updates come as a new APK from GitHub releases (see above), not `update.bat`. Saved items live in the app's own storage, separate from the browser's. `/backup` moves them across.
+- The page isn't cross-origin isolated there, so the AI tools run on one thread (slower than on a PC).
+
 ## Translations (English / Czech)
 
 The site is English by default; the `lang: en` button in the header switches it to Czech (remembered in `localStorage` as `unktilz-lang`, and a switch reloads the page).

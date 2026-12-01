@@ -417,7 +417,7 @@ export default function ResizeImage() {
   );
 
   return (
-    <Workbench preview={settings}>
+    <Workbench preview={settings} sheet={false}>
       <Panel
         // i18n-ignore: a file name, its size and type
         title={`${item.file.name} · ${fmtNum(item.W)} × ${fmtNum(item.H)} px · ${formatBytes(item.file.size)}${extOf(item.file) ? ` · ${extOf(item.file)}` : ''}`}

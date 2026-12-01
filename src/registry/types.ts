@@ -50,6 +50,8 @@ export type Tool = {
   added?: string;
   /** Still being tested: wears a "beta" tag. */
   beta?: boolean;
+  /** Needs this computer's own programs (run by start.bat's server): left out of the Android app. */
+  desktopOnly?: boolean;
   /** File extensions for file tools, with the dot. */
   accepts?: string[];
   /** All chosen files become one job (merge tools) instead of one job per file. */

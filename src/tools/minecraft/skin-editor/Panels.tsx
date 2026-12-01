@@ -1,3 +1,4 @@
+import { isTouch } from '../../../lib/touch';
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { Help } from '../../../components/Help';
 import { UploadIcon } from '../../../components/icons';
@@ -80,7 +81,7 @@ export function OpenSkin({ slot, onLoaded, onCancel }: { slot: string; onLoaded:
           <span className="accent">
             <UploadIcon />
           </span>
-          <div className="drop-title">{t('Drop a skin .png here')}</div>
+          {!isTouch && <div className="drop-title">{t('Drop a skin .png here')}</div>}
           <button type="button" className="btn btn-primary" onClick={() => input.current?.click()} disabled={busy}>
             {t('Choose a file')}
           </button>

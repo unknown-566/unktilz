@@ -1,10 +1,13 @@
+import { isTouch } from '../../lib/touch';
 import { MC_COLORS, MC_FORMATS, styleAtEnd, styleCodes } from '../../lib/mc/text';
 import { t } from '../../lib/i18n-core';
+import { WordPicker } from './WordPicker';
 
 /** Buttons that apply & codes to the selected text (or insert them at the cursor). */
 export function CodePalette({ onInsert }: { onInsert: (code: string) => void }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="code-palette" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {isTouch && <WordPicker note={t('Tap a word, then another to pick everything between them. With nothing picked, the code goes where the cursor is.')} />}
       <div className="seg compact" role="group" aria-label={t('Insert color')}>
         {MC_COLORS.map((c) => (
           <button
@@ -67,7 +70,8 @@ export function applyCode(el: HTMLTextAreaElement | HTMLInputElement | null, val
   // Keep the same words selected, so a second click (e.g. bold after a color) applies to them too.
   setTimeout(() => {
     if (!el) return;
-    el.focus();
+    // On a phone that would open the keyboard after every format button.
+    if (!isTouch) el.focus();
     el.setSelectionRange(from, from + selected.length);
   }, 0);
 }
@@ -80,7 +84,8 @@ export function insertAt(el: HTMLTextAreaElement | HTMLInputElement | null, valu
   set(next);
   setTimeout(() => {
     if (!el) return;
-    el.focus();
+    // On a phone that would open the keyboard after every format button.
+    if (!isTouch) el.focus();
     el.setSelectionRange(start + text.length, start + text.length);
   }, 0);
 }

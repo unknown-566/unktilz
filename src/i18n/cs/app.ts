@@ -356,4 +356,21 @@ export default {
   Unpin: 'Odepnout',
   'Pin to the top': 'Připnout nahoru',
   'Categories and tags': 'Kategorie a štítky',
+
+  // ---- Android app: saving files (src/lib/nativeSave.ts, src/components/SavedToast.tsx) ----
+  'Saved to Documents/{folder}': 'Uloženo do Dokumenty/{folder}',
+  Share: 'Sdílet',
+  'Couldn’t save the file: {why}': 'Soubor se nepodařilo uložit: {why}',
+  'The app isn’t allowed to save files. Allow it in the phone’s settings.': 'Aplikace nemá povolené ukládat soubory. Povolte to v nastavení telefonu.',
+
+  // ---- Android app: updates (src/components/AppUpdateNotice.tsx, AppUpdateCheck.tsx) ----
+  'The app checks for a new version by itself when it opens. Needs the internet.': 'Aplikace sama hledá novou verzi, když se otevře. Potřebuje internet.',
+  'downloading… {pct} %': 'stahování… {pct} %',
+  'Allow unktilz to install apps in the settings that opened, come back and tap Install.': 'V otevřeném nastavení povolte unktilz instalovat aplikace, vraťte se a klepněte na Instalovat.',
+  'Confirm the installation. Your saved things stay.': 'Potvrďte instalaci. Uložené věci zůstanou.',
+  'The update failed: {why}': 'Aktualizace se nepovedla: {why}',
+  Install: 'Instalovat',
+  Update: 'Aktualizovat',
+  'The update downloads ({size}) and installs over this one.': 'Aktualizace se stáhne ({size}) a nainstaluje přes tuhle verzi.',
+  'hide the preview': 'skrýt náhled',
 } as Record<string, string>;

@@ -134,6 +134,7 @@ export default {
   'download .png': 'stáhnout .png',
   '3D view': '3D pohled',
   '{name} in 3D. Drag on the model to paint, drag beside it to turn it.': '{name} ve 3D. Tažením po modelu malujete, tažením vedle něj ho otáčíte.',
+  'Drag on the figure to paint · drag beside it to turn · pinch to zoom': 'tažením po postavě malujete · tažením vedle otáčíte · dvěma prsty přibližujete',
   'Drag on the figure to paint · drag beside it (or right-drag) to turn · scroll to zoom': 'tažením po postavě malujete · tažením vedle (nebo pravým tlačítkem) otáčíte · kolečkem přibližujete',
   Camera: 'Kamera',
   'Paint on': 'Malovat na',

@@ -9,6 +9,7 @@ export default defineTool({
   meta: t('yt-dlp · aria2c'),
   added: '2026-10-19',
   beta: true,
+  desktopOnly: true,
   online: 'required',
   description:
     t('Download videos and music from YouTube, SoundCloud, Twitch, Reddit, TikTok and 1800+ other sites. Pick the quality or get just the sound as MP3; playlists and subtitles work too. It runs on your computer, so the site has to be started with start.bat.'),

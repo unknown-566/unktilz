@@ -439,6 +439,13 @@ export function MapCanvas(p: Props) {
 
     let drag: { x: number; y: number } | null = null;
     let moved = 0;
+    // Two fingers: pinch to zoom around their middle, and move them to pan.
+    const touches = new Map<number, { x: number; y: number }>();
+    let pinch: { dist: number; x: number; y: number } | null = null;
+    const pinchState = () => {
+      const [a, b] = [...touches.values()];
+      return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
     const local = (e: { clientX: number; clientY: number }) => {
       const r = c.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -458,12 +465,30 @@ export function MapCanvas(p: Props) {
       } catch {
         /* already gone */
       }
-      if (e.button !== 0) return;
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, local(e));
+        if (touches.size === 2) {
+          drag = null;
+          pinch = pinchState();
+          return;
+        }
+      }
+      if (e.button !== 0 || pinch) return;
       drag = local(e);
       moved = 0;
     };
     const move = (e: PointerEvent) => {
       const at = local(e);
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, at);
+      if (pinch) {
+        if (touches.size < 2) return;
+        const now = pinchState();
+        const v = view.current;
+        view.current = { ...v, x: v.x - (now.x - pinch.x) * v.bpp, z: v.z - (now.y - pinch.y) * v.bpp };
+        zoomAt(now.x, now.y, pinch.dist / now.dist);
+        pinch = now;
+        return;
+      }
       const prev = drag;
       props.current.onHover(prev ? pickAt(at.x, at.y) : (hitAt(at.x, at.y) ?? { ...pickAt(at.x, at.y), sx: at.x, sy: at.y }));
       if (!prev) return;
@@ -476,6 +501,11 @@ export function MapCanvas(p: Props) {
       changed();
     };
     const up = (e: PointerEvent) => {
+      touches.delete(e.pointerId);
+      if (pinch) {
+        if (touches.size === 0) pinch = null;
+        return;
+      }
       const at = local(e);
       const wasClick = !!drag && moved < 6;
       drag = null;

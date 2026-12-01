@@ -6,6 +6,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer, Header } from './components/Header';
 import { QueueRail } from './components/QueueRail';
 import { UpdateNotice } from './components/UpdateNotice';
+import { isNative } from './lib/platform';
 import { CopyToast } from './components/CopyToast';
 import { TransitionProvider, scrollToTop } from './components/Transition';
 import Home from './pages/Home';
@@ -31,6 +32,7 @@ const Backup = lazy(() => import('./pages/Backup'));
 const Changelog = lazy(() => import('./pages/Changelog'));
 const Settings = lazy(() => import('./pages/Settings'));
 const WhatsNew = lazy(() => import('./components/WhatsNew'));
+const NativeHost = lazy(() => import('./components/NativeHost'));
 
 /** The "what's new" popup, once per new version (loaded only then). */
 function NewVersionPopup() {
@@ -80,7 +82,13 @@ export default function App() {
         <AskHost />
         <CommandPaletteHost />
         <ClickSpark />
-        <UpdateNotice />
+        {/* The Android app updates by installing a new APK, not by update.bat. */}
+        {!isNative && <UpdateNotice />}
+        {isNative && (
+          <Suspense fallback={null}>
+            <NativeHost />
+          </Suspense>
+        )}
         <CopyToast />
         <div className="shell">
           <Header />

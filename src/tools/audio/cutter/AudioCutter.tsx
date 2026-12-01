@@ -326,7 +326,7 @@ export default function AudioCutter() {
   );
 
   return (
-    <Workbench preview={side}>
+    <Workbench preview={side} sheet={false}>
       <Panel
         // i18n-ignore: a file name and its length
         title={`${file.name} · ${fmtTime(dur)}`}

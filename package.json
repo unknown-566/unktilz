@@ -1,7 +1,7 @@
 {
   "name": "unktilz",
   "private": true,
-  "version": "1.28.0",
+  "version": "1.29.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,9 +9,18 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "build:cubiomes": "node scripts/build-cubiomes.mjs",
-    "i18n:check": "node scripts/i18n-check.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "android:apk": "node scripts/android.mjs apk",
+    "android:sync": "node scripts/android.mjs sync",
+    "android:open": "node scripts/android.mjs open",
+    "android:release": "node scripts/android.mjs release"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3",
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
@@ -58,6 +67,7 @@
     "zustand": "^5.0.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.2",
     "@types/node": "^22.20.5",
     "@types/qrcode": "1.5.6",
     "@types/react": "^19.1.6",

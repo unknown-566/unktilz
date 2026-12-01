@@ -1,4 +1,5 @@
 import { t } from './i18n-core';
+import { isNative } from './platform';
 
 /**
  * Puts a file on the internet and gives back a link to it, for sharing a GIF on Discord & co.
@@ -33,6 +34,11 @@ const ENDPOINT = {
   catbox: '/upload/catbox',
   litterbox: '/upload/litterbox',
 };
+/** Where the proxies above lead (the Android app goes there itself). */
+const DIRECT = {
+  catbox: 'https://catbox.moe/user/api.php',
+  litterbox: 'https://litterbox.catbox.moe/resources/internals/api.php',
+};
 
 /** The link in an answer from catbox / litterbox (they answer with just the link), or why there's none. */
 export function parseUploadReply(status: number, body: string, host: 'catbox' | 'litterbox'): string {
@@ -56,6 +62,21 @@ export function uploadFile(blob: Blob, name: string, lasts: Lasts, onProgress?: 
   return new Promise((resolve, reject) => {
     if (blob.size > MAX_UPLOAD[host]) {
       reject(new Error(t('The GIF is too big to upload (at most {max}).', { max: host === 'catbox' ? '200 MB' : '1 GB' })));
+      return;
+    }
+    if (isNative) {
+      // The Android app asks catbox itself (no server to pass it on). No progress there: the bar
+      // jumps from 0 to done. Stopping only stops waiting; the upload itself can't be called back.
+      signal?.addEventListener('abort', () => reject(new DOMException('Upload stopped', 'AbortError')), { once: true });
+      import('./nativeHttp')
+        .then(({ nativePostForm }) =>
+          nativePostForm(DIRECT[host], { reqtype: 'fileupload', ...(host === 'litterbox' ? { time: lasts } : {}) }, { key: 'fileToUpload', blob, name }),
+        )
+        .then(
+          ({ status, text }) => resolve(parseUploadReply(status, text, host)),
+          () => reject(new Error(t('Couldn’t reach the upload site. Check the internet connection.'))),
+        )
+        .catch(reject);
       return;
     }
     const form = new FormData();

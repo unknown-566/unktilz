@@ -1,3 +1,4 @@
+import { isTouch } from '../../lib/touch';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SavedPanel } from '../../components/SavedPanel';
 import { useAutosave } from '../../lib/saved';
@@ -238,7 +239,8 @@ export default function AdvancedServerList() {
     set(value.slice(0, start) + open + value.slice(start, end) + close + value.slice(end));
     setTimeout(() => {
       if (!el) return;
-      el.focus();
+      // On a phone that would open the keyboard after every format button.
+      if (!isTouch) el.focus();
       el.setSelectionRange(start + open.length, end + open.length);
     }, 0);
   };
@@ -252,7 +254,8 @@ export default function AdvancedServerList() {
     set(value.slice(0, at) + text + value.slice(at));
     setTimeout(() => {
       if (!el) return;
-      el.focus();
+      // On a phone that would open the keyboard after every format button.
+      if (!isTouch) el.focus();
       el.setSelectionRange(at + text.length, at + text.length);
     }, 0);
   };

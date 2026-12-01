@@ -1,3 +1,4 @@
+import { isTouch } from '../../../lib/touch';
 import { useRef, useState } from 'react';
 import { Panel, TextField } from '../../../components/ui';
 import { Help } from '../../../components/Help';
@@ -26,7 +27,8 @@ export function PackPanel({ doc, vanilla, onChange, iconFromTexture }: { doc: Pa
     const r = fn(v, el?.selectionStart ?? v.length, el?.selectionEnd ?? v.length);
     onChange({ description: r.next });
     setTimeout(() => {
-      el?.focus();
+      // On a phone that would open the keyboard after every format button.
+      if (!isTouch) el?.focus();
       el?.setSelectionRange(r.s, r.e);
     }, 0);
   };

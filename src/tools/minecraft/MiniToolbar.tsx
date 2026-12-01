@@ -4,6 +4,8 @@ import { Help } from '../../components/Help';
 import { MC_COLORS, MC_FORMATS } from '../../lib/mc/text';
 import { PRIDE_FLAGS } from '../../lib/mc/minimessage';
 import { t } from '../../lib/i18n-core';
+import { isTouch } from '../../lib/touch';
+import { WordPicker } from './WordPicker';
 
 export type Placeholder = { value: string; label: string };
 
@@ -142,7 +144,9 @@ export function MiniToolbar({
 
   return (
     <div className="mini-toolbar">
-      {hint && <p className="note">{hint}</p>}
+      {/* On a phone, words are picked by tapping them (WordPicker says how), not by selecting. */}
+      {hint && !(isTouch && hint === t('Select part of the text, then pick a color or style.')) && <p className="note">{hint}</p>}
+      {isTouch && <WordPicker />}
       <div className="seg compact" role="group" aria-label={t('Color')}>
         {MC_COLORS.map((c) => (
           <button key={c.name} type="button" title={`<${c.name}>`} aria-label={t('Color {label}', { label: c.label })} onMouseDown={keep} onClick={() => onWrap(`<${c.name}>`, `</${c.name}>`)} className="swatch-btn">
