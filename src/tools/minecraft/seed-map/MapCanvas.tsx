@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isTouch, onTouch } from '../../../lib/touch';
 import { SREGION, STRUCTURES, STRUCTURE_ICONS, TILE, scaleFor, worldKey, type SeedMapEngine, type World } from '../../../lib/mc/seedmap';
 import type { TileResult } from '../../../workers/seedmap.worker';
 import { t } from '../../../lib/i18n-core';
@@ -357,7 +358,8 @@ export function MapCanvas(p: Props) {
   /** The structure marker or spawn under a screen point, if any. */
   const hitAt = (px: number, py: number): Pick | null => {
     let best: Marker | null = null;
-    let bd = 13;
+    // A finger covers more than a mouse pointer: markers are easier to hit on touch.
+    let bd = isTouch ? 22 : 13;
     for (const m of markers.current) {
       const d = Math.hypot(m.sx - px, m.sy - py);
       if (d < bd) {
@@ -372,7 +374,7 @@ export function MapCanvas(p: Props) {
       for (const pin of props.current.pins) {
         const X = (pin.x + 0.5 - x) / bpp + host.clientWidth / 2;
         const Y = (pin.z + 0.5 - z) / bpp + host.clientHeight / 2;
-        if (Math.hypot(X - px, Y - py) < 11) return { ...pickAt(X, Y), x: pin.x, z: pin.z, pin: pin.name, sx: X, sy: Y };
+        if (Math.hypot(X - px, Y - py) < (isTouch ? 20 : 11)) return { ...pickAt(X, Y), x: pin.x, z: pin.z, pin: pin.name, sx: X, sy: Y };
       }
     }
     const sp = props.current.spawn;
@@ -380,7 +382,7 @@ export function MapCanvas(p: Props) {
       const { x, z, bpp } = view.current;
       const X = (sp.x - x) / bpp + host.clientWidth / 2;
       const Y = (sp.z - z) / bpp + host.clientHeight / 2;
-      if (Math.hypot(X - px, Y - py) < 11) return { ...pickAt(X, Y), x: sp.x, z: sp.z, spawn: true, sx: X, sy: Y };
+      if (Math.hypot(X - px, Y - py) < (isTouch ? 20 : 11)) return { ...pickAt(X, Y), x: sp.x, z: sp.z, spawn: true, sx: X, sy: Y };
     }
     return null;
   };
@@ -544,7 +546,7 @@ export function MapCanvas(p: Props) {
 
   return (
     <div ref={box} className="sm-map">
-      <canvas ref={cv} role="img" aria-label={t('Biome map. Drag to move, scroll to zoom, click for coordinates.')} />
+      <canvas ref={cv} role="img" aria-label={onTouch(t('Biome map. Drag to move, pinch to zoom, tap for coordinates.'), t('Biome map. Drag to move, scroll to zoom, click for coordinates.'))} />
     </div>
   );
 }

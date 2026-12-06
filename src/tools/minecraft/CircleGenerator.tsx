@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { isTouch, onTouch } from '../../lib/touch';
 import { NumberField, Panel, Segmented, Stat, num } from '../../components/ui';
 import { useTheme } from '../../lib/theme';
 import { Help } from '../../components/Help';
@@ -237,7 +238,19 @@ export default function CircleGenerator() {
             <Shape3D layers={shapeLayers} layer={layerIdx} height={room3d} />
           </Suspense>
         )}
-        {solid && <p className="note">{t('Scroll over the guide to move through the layers ({layer} of {layers}).', { layer: layerIdx + 1, layers })}</p>}
+        {/* No mouse wheel on a phone: buttons step through the layers. */}
+        {solid && isTouch && (
+          <div className="layer-step" role="group" aria-label={t('Layer')}>
+            <button type="button" className="btn" aria-label={t('Layer below')} disabled={layerIdx <= 0} onClick={() => setLayer(layerIdx - 1)}>
+              ◀
+            </button>
+            <span className="mono">{t('layer {layer} of {layers}', { layer: layerIdx + 1, layers })}</span>
+            <button type="button" className="btn" aria-label={t('Layer above')} disabled={layerIdx >= layers - 1} onClick={() => setLayer(layerIdx + 1)}>
+              ▶
+            </button>
+          </div>
+        )}
+        {solid && !isTouch && <p className="note">{t('Scroll over the guide to move through the layers ({layer} of {layers}).', { layer: layerIdx + 1, layers })}</p>}
       </div>
     </Panel>
   );
@@ -256,7 +269,7 @@ export default function CircleGenerator() {
             <span className="opt-label" id="shape-3d">
               3D
             </span>
-            <Help label={t('3D shapes')} text={t('Built layer by layer: scroll over the guide (or use the Layer slider) to see which blocks go on each layer. Layer 1 is the bottom.')} />
+            <Help label={t('3D shapes')} text={onTouch(t('Built layer by layer: the ◀ ▶ buttons under the guide (or the Layer slider) show which blocks go on each layer. Layer 1 is the bottom.'), t('Built layer by layer: scroll over the guide (or use the Layer slider) to see which blocks go on each layer. Layer 1 is the bottom.'))} />
           </span>
           <Segmented labelledBy="shape-3d" value={shape} onChange={pick} options={SOLID_SHAPES.map((s) => ({ value: s, label: t(LABEL[s]) }))} />
         </div>

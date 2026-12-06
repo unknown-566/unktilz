@@ -6,6 +6,7 @@ import type { PackDoc } from '../../../lib/mc/pack/pack';
 import type { Vanilla } from '../../../lib/mc/pack/vanilla';
 import { useTextureUrl } from './thumbs';
 import { fmtNum, plural, t } from '../../../lib/i18n-core';
+import { isTouch, onTouch } from '../../../lib/touch';
 
 const Thumb = memo(function Thumb({
   info,
@@ -62,6 +63,8 @@ export function TextureBrowser({
   const [cat, setCat] = useState<CategoryId>('block');
   const [query, setQuery] = useState('');
   const [onlyChanged, setOnlyChanged] = useState(false);
+  // No Ctrl or Shift on a phone: "pick several" makes a tap add or remove a texture instead.
+  const [multi, setMulti] = useState(false);
   const all = useMemo(() => textureList(vanilla), [vanilla]);
 
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -80,7 +83,7 @@ export function TextureBrowser({
   const sel = useMemo(() => new Set(selected), [selected]);
 
   const click = (path: string, e: MouseEvent) => {
-    if (e.ctrlKey || e.metaKey) {
+    if (e.ctrlKey || e.metaKey || multi) {
       onSelect(sel.has(path) ? selected.filter((p) => p !== path) : [...selected, path]);
       return;
     }
@@ -122,6 +125,12 @@ export function TextureBrowser({
           <Toggle checked={onlyChanged} onChange={setOnlyChanged} label={t('Only changed')} />
           <span>{t('Only changed')}</span>
         </span>
+        {isTouch && (
+          <span className="rp-only">
+            <Toggle checked={multi} onChange={setMulti} label={t('Pick several')} />
+            <span>{t('Pick several')}</span>
+          </span>
+        )}
       </div>
       {!searching && (
         <Tabs
@@ -133,7 +142,7 @@ export function TextureBrowser({
         />
       )}
       {searching && <p className="note">{shown.length ? plural(shown.length, ['{n} texture found', '{n} textures found'], ['Nalezena {n} textura', 'Nalezeny {n} textury', 'Nalezeno {n} textur']) : t('Nothing found.')}</p>}
-      <p className="note rp-hint">{t('Click a texture to edit it. Ctrl+click or Shift+click picks several, to change their colors together.')}</p>
+      <p className="note rp-hint">{onTouch(t('Tap a texture to edit it. Turn on “Pick several” to pick more, to change their colors together.'), t('Click a texture to edit it. Ctrl+click or Shift+click picks several, to change their colors together.'))}</p>
       <div className="rp-grid" role="group" aria-label={t('Textures')}>
         {shown.map((x) => {
           const head = !searching && x.folder !== lastFolder && x.folder.includes('/') ? x.folder.split('/').slice(1).join('/') : null;

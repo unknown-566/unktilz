@@ -1,4 +1,4 @@
-import { isTouch } from '../../../lib/touch';
+import { isPhoneWidth, isTouch } from '../../../lib/touch';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SavedPanel, UndoBar } from '../../../components/SavedPanel';
 import { useAutosave } from '../../../lib/saved';
@@ -432,11 +432,15 @@ export default function GiveGenerator() {
               <li key={e.id}>
                 <span className="give-list-name">
                   {en?.name ?? e.id}
-                  {!ok && (
-                    <span className="warn-tag" title={t('Doesn\'t normally go on this item; it still works through the command.')}>
-                      !
-                    </span>
-                  )}
+                  {/* No hover on a phone: the warning opens with a tap there. */}
+                  {!ok &&
+                    (isTouch ? (
+                      <Help label={t('Warning')} text={t('Doesn\'t normally go on this item; it still works through the command.')} />
+                    ) : (
+                      <span className="warn-tag" title={t('Doesn\'t normally go on this item; it still works through the command.')}>
+                        !
+                      </span>
+                    ))}
                 </span>
                 <input
                   className="input mono give-num"
@@ -621,7 +625,29 @@ export default function GiveGenerator() {
     </Panel>
   );
 
+  // The version and "start over" sit beside the command on a computer; on a phone they'd be hidden
+  // in the closed preview sheet, so they come in the page instead.
+  const settings = (
+    <>
+      <div className="field">
+        <label htmlFor="g-ver">{t('Minecraft version')}</label>
+        <select id="g-ver" className="select" value={version} onChange={(e) => setVersion(e.target.value as GiveVersion)}>
+          {GIVE_VERSIONS.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+        <span className="note">{t('The command format changed in 1.20.5 and again in 1.21.5. Older than 1.20.5 isn’t supported.')}</span>
+      </div>
+      <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => replaceWith({ ...emptySpec(), target: spec.target }, t('Started over'))}>
+        {t('start over')}
+      </button>
+    </>
+  );
+
   const ok = len <= 256;
+  const phone = isPhoneWidth();
   const output = (
     <Panel
       title={t('command')}
@@ -640,25 +666,12 @@ export default function GiveGenerator() {
           {n}
         </p>
       ))}
-      <div className="field">
-        <label htmlFor="g-ver">{t('Minecraft version')}</label>
-        <select id="g-ver" className="select" value={version} onChange={(e) => setVersion(e.target.value as GiveVersion)}>
-          {GIVE_VERSIONS.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.label}
-            </option>
-          ))}
-        </select>
-        <span className="note">{t('The command format changed in 1.20.5 and again in 1.21.5. Older than 1.20.5 isn’t supported.')}</span>
-      </div>
-      <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => replaceWith({ ...emptySpec(), target: spec.target }, t('Started over'))}>
-        {t('start over')}
-      </button>
+      {!phone && settings}
     </Panel>
   );
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench preview={preview} output={output} peek={<span className="mono">{result.command}</span>} action={<CopyButton text={result.command} label={t('copy')} />}>
       <section className="panel" aria-label={t('Presets')}>
         <div className="opt-row">
           <h2 className="panel-title">{t('// start from')}</h2>
@@ -684,6 +697,11 @@ export default function GiveGenerator() {
           {tab === 'adventure' && adventureTab}
         </TabPanel>
       </section>
+      {phone && (
+        <section className="panel" aria-label={t('Minecraft version')}>
+          {settings}
+        </section>
+      )}
       <SavedPanel<ItemSpec>
         slug="give-generator"
         title={t('my items')}

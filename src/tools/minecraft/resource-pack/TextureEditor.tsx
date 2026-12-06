@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { isTouch, onTouch } from '../../../lib/touch';
 import { Panel, Segmented } from '../../../components/ui';
 import { Help } from '../../../components/Help';
 import { ToolIcon } from '../skin-editor/Panels';
@@ -37,8 +38,8 @@ const TOOLS: { id: Tool; label: string; key: string; help: string }[] = [
   { id: 'pencil', label: t('Pencil'), key: 'B', help: t('Paints pixels in the chosen color. Drag to draw.') },
   { id: 'eraser', label: t('Eraser'), key: 'E', help: t('Makes pixels see-through.') },
   { id: 'fill', label: t('Fill'), key: 'G', help: t('Fills a patch of one color (in the shown frame only).') },
-  { id: 'shade', label: t('Shade'), key: 'S', help: t('Makes pixels a bit lighter or darker. Hold Shift for the opposite.') },
-  { id: 'picker', label: t('Picker'), key: 'I', help: t('Click a pixel to use its color. You can also Alt + click with any tool.') },
+  { id: 'shade', label: t('Shade'), key: 'S', help: onTouch(t('Makes pixels a bit lighter or darker (pick which below).'), t('Makes pixels a bit lighter or darker. Hold Shift for the opposite.')) },
+  { id: 'picker', label: t('Picker'), key: 'I', help: onTouch(t('Tap a pixel to use its color.'), t('Click a pixel to use its color. You can also Alt + click with any tool.')) },
 ];
 const HISTORY = 100;
 
@@ -61,6 +62,12 @@ export function AdjustControls({ value, onChange }: { value: Adjust; onChange: (
           {fmtNum(value[key])}
           {unit}
         </output>
+        {/* A double click puts it back with a mouse; a finger gets a button. */}
+        {isTouch && (
+          <button type="button" className="icon-btn" aria-label={t('{name}: back to 0', { name: label })} disabled={!value[key]} onClick={() => onChange({ ...value, [key]: 0 })}>
+            ↺
+          </button>
+        )}
       </div>
     </div>
   );
@@ -538,7 +545,7 @@ export function TextureEditor({
             ))}
           </div>
           <p className="note rp-toolhelp">
-            <b>{toolInfo.label}</b> <kbd className="sk-kbd">{toolInfo.key}</kbd> {toolInfo.help}
+            <b>{toolInfo.label}</b> {!isTouch && <kbd className="sk-kbd">{toolInfo.key}</kbd>} {toolInfo.help}
           </p>
           {(tool === 'pencil' || tool === 'eraser' || tool === 'shade') && (
             <div className="opt-row">
@@ -598,7 +605,7 @@ export function TextureEditor({
             onPointerCancel={up}
             onPointerLeave={() => setHover(null)}
             onContextMenu={(e) => e.preventDefault()}
-            aria-label={t('Texture, click or drag to paint')}
+            aria-label={onTouch(t('Texture, tap or drag to paint'), t('Texture, click or drag to paint'))}
           />
           {count > 1 && anim && (
             <div className="rp-anim-bar" role="group" aria-label={t('Animation')}>
@@ -659,6 +666,10 @@ export function TextureEditor({
                 onPointerLeave={() => setPeek(false)}
                 onKeyDown={(e) => e.key === ' ' && setPeek(true)}
                 onKeyUp={() => setPeek(false)}
+                onPointerCancel={() => setPeek(false)}
+                // A long press would open the phone's menu instead of holding.
+                onContextMenu={(e) => e.preventDefault()}
+                style={{ touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
                 title={t('Hold to see the game’s own texture')}
               >
                 {t('hold: original')}

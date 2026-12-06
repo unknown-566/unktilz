@@ -281,7 +281,20 @@ export default function MapArt() {
   ) : undefined;
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench
+      preview={preview}
+      output={output}
+      // Phones: the picture shows by itself once it's made, and the schematic downloads from the bar.
+      openWhen={!!grid}
+      peek={grid ? t('{w} × {h} maps', { w: mapsX, h: mapsY }) : undefined}
+      action={
+        grid ? (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => download('litematic')} disabled={!!exporting}>
+            {t('.litematic')}
+          </button>
+        ) : undefined
+      }
+    >
       <DropZone
         title={file ? file.name : t('Drop a picture here')}
         button={file ? t('Use another picture') : t('Choose a picture')}

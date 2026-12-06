@@ -31,9 +31,9 @@ export default function NetherPortal() {
           ]}
         />
         <div className="fields">
-          <NumberField label={`${from} X`} value={x} onChange={setX} placeholder="0" />
-          <NumberField label="Y" value={y} onChange={setY} />
-          <NumberField label={`${from} Z`} value={z} onChange={setZ} placeholder="0" />
+          <NumberField label={`${from} X`} value={x} onChange={setX} signed placeholder="0" />
+          <NumberField label="Y" value={y} onChange={setY} signed />
+          <NumberField label={`${from} Z`} value={z} onChange={setZ} signed placeholder="0" />
         </div>
       </section>
 

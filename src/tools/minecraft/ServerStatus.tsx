@@ -3,6 +3,7 @@ import { SavedPanel } from '../../components/SavedPanel';
 import { Panel, Segmented, Stat, TextField } from '../../components/ui';
 import { McText } from '../../lib/mc/text';
 import { t } from '../../lib/i18n-core';
+import { isPhoneWidth, onTouch } from '../../lib/touch';
 
 type Status = {
   online: boolean;
@@ -51,42 +52,9 @@ export default function ServerStatus() {
   };
 
   const s = result?.status;
-  return (
-    <>
-      <form className="panel" onSubmit={check} aria-label={t('Server address')}>
-        <div className="inline">
-          <TextField label={t('Server address')} value={address} onChange={setAddress} placeholder={t('play.example.net or 1.2.3.4:25565')} mono autoFocus />
-          <Segmented label={t('Edition')} value={edition} onChange={setEdition} options={[{ value: 'java', label: t('java') }, { value: 'bedrock', label: t('bedrock') }]} />
-          <button type="submit" className="btn btn-primary" disabled={loading || !address.trim()}>
-            {loading ? t('Checking…') : t('Check')}
-          </button>
-        </div>
-        {error && (
-          <p className="error-text" role="alert">
-            {error}
-          </p>
-        )}
-      </form>
-
-      <SavedPanel<{ address: string; edition: Edition }>
-        slug="server-status"
-        title={t('favourite servers')}
-        help={t('Servers you check often. Click one to check it right away.')}
-        saveLabel={t('add')}
-        loadLabel={t('Check')}
-        undoable={false}
-        suggestName={() => address.trim()}
-        getData={() => (address.trim() ? { address: address.trim(), edition } : null)}
-        onLoad={(d) => {
-          setAddress(d.address);
-          setEdition(d.edition);
-          run(d.address, d.edition);
-        }}
-        describe={(i) => `${i.data.address} · ${i.data.edition}`}
-        emptyText={t('No favourites yet. Type an address above and press add.')}
-      />
-
-      {s && result && (
+  // On a phone the answer comes right under the address, before the favourites.
+  const phone = isPhoneWidth();
+  const resultPanel = s && result && (
         <Panel title={result.address}>
           <div aria-live="polite" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
             {s.icon && <img src={s.icon} width={64} height={64} alt="" style={{ imageRendering: 'pixelated', borderRadius: 6 }} />}
@@ -129,7 +97,44 @@ export default function ServerStatus() {
           )}
           <p className="note">{t('Status comes from mcsrvstat.us and is cached for a few minutes.')}</p>
         </Panel>
-      )}
+      );
+  return (
+    <>
+      <form className="panel" onSubmit={check} aria-label={t('Server address')}>
+        <div className="inline">
+          <TextField label={t('Server address')} value={address} onChange={setAddress} placeholder={t('play.example.net or 1.2.3.4:25565')} mono autoFocus inputMode="url" enterKeyHint="go" />
+          <Segmented label={t('Edition')} value={edition} onChange={setEdition} options={[{ value: 'java', label: t('java') }, { value: 'bedrock', label: t('bedrock') }]} />
+          <button type="submit" className="btn btn-primary" disabled={loading || !address.trim()}>
+            {loading ? t('Checking…') : t('Check')}
+          </button>
+        </div>
+        {error && (
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+      {phone && resultPanel}
+
+      <SavedPanel<{ address: string; edition: Edition }>
+        slug="server-status"
+        title={t('favourite servers')}
+        help={onTouch(t('Servers you check often. Tap one to check it right away.'), t('Servers you check often. Click one to check it right away.'))}
+        saveLabel={t('add')}
+        loadLabel={t('Check')}
+        undoable={false}
+        suggestName={() => address.trim()}
+        getData={() => (address.trim() ? { address: address.trim(), edition } : null)}
+        onLoad={(d) => {
+          setAddress(d.address);
+          setEdition(d.edition);
+          run(d.address, d.edition);
+        }}
+        describe={(i) => `${i.data.address} · ${i.data.edition}`}
+        emptyText={t('No favourites yet. Type an address above and press add.')}
+      />
+
+      {!phone && resultPanel}
     </>
   );
 }

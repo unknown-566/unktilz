@@ -1,14 +1,25 @@
+import { useRef, useState } from 'react';
 import { isTouch } from '../../lib/touch';
 import { MC_COLORS, MC_FORMATS, styleAtEnd, styleCodes } from '../../lib/mc/text';
 import { t } from '../../lib/i18n-core';
 import { WordPicker } from './WordPicker';
 
 /** Buttons that apply & codes to the selected text (or insert them at the cursor). */
-export function CodePalette({ onInsert }: { onInsert: (code: string) => void }) {
+export function CodePalette({ onInsert: insert }: { onInsert: (code: string) => void }) {
+  // On a phone there's no hover to name a color: the one just used shows for a moment.
+  const [last, setLast] = useState('');
+  const timer = useRef(0);
+  const onInsert = (code: string, name?: string) => {
+    insert(code);
+    if (!isTouch) return;
+    setLast(`${name ?? code} · ${code}`);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setLast(''), 1800);
+  };
   return (
     <div className="code-palette" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {isTouch && <WordPicker note={t('Tap a word, then another to pick everything between them. With nothing picked, the code goes where the cursor is.')} />}
-      <div className="seg compact" role="group" aria-label={t('Insert color')}>
+      <div className="seg compact code-colors" role="group" aria-label={t('Insert color')}>
         {MC_COLORS.map((c) => (
           <button
             key={c.code}
@@ -16,7 +27,7 @@ export function CodePalette({ onInsert }: { onInsert: (code: string) => void }) 
             aria-label={t('Insert {label} (&{code})', { label: c.label, code: c.code })}
             title={`${c.label} · &${c.code}`}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => onInsert(`&${c.code}`)}
+            onClick={() => onInsert(`&${c.code}`, c.label)}
             style={{ minWidth: 44, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
             <span className="swatch" style={{ background: c.hex }} />
@@ -25,14 +36,19 @@ export function CodePalette({ onInsert }: { onInsert: (code: string) => void }) 
       </div>
       <div className="seg" role="group" aria-label={t('Insert format')}>
         {MC_FORMATS.map((f) => (
-          <button key={f.code} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert(`&${f.code}`)} title={`&${f.code}`}>
+          <button key={f.code} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert(`&${f.code}`, f.label.toLowerCase())} title={`&${f.code}`}>
             {f.label.toLowerCase()}
           </button>
         ))}
-        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert('&r')} title="&r">
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert('&r', t('reset'))} title="&r">
           {t('reset')}
         </button>
       </div>
+      {isTouch && (
+        <p className="cp-last mono" aria-live="polite">
+          {last && t('added: {what}', { what: last })}
+        </p>
+      )}
     </div>
   );
 }

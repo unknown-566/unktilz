@@ -1,11 +1,11 @@
-import { isTouch } from '../../../lib/touch';
+import { codeInput, isPhoneWidth, isTouch, onTouch } from '../../../lib/touch';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SavedPanel, UndoBar } from '../../../components/SavedPanel';
 import { useAutosave } from '../../../lib/saved';
 import { MiniText, plainText } from '../../../lib/mc/minimessage';
 import { Help } from '../../../components/Help';
 import { CopyButton, Panel, TabPanel, Tabs, type TabDef } from '../../../components/ui';
-import { Workbench } from '../../../components/Workbench';
+import { Workbench, useCloseSheet } from '../../../components/Workbench';
 import { GIVE_VERSIONS, type GiveVersion } from '../../../lib/mc/give';
 import { EQUIP_SLOTS, buildSummon, defaultMob, isAlive, type MobSpec } from '../../../lib/mc/entity';
 import { groupsFor, type ExtraField } from '../../../lib/mc/entityExtras';
@@ -170,6 +170,12 @@ function EntityCard({ m, path, current, onPick }: { m: MobSpec; path: number[]; 
   );
 }
 
+/** Hands the preview sheet's close function to the page (the tree lives inside the sheet). */
+function TreeCloser({ onReady }: { onReady: (close: () => void) => void }) {
+  onReady(useCloseSheet());
+  return null;
+}
+
 export default function SummonGenerator() {
   const [root, setRootRaw] = useState<MobSpec>(() => defaultMob('zombie'));
   const [pos, setPos] = useState<Pos>(HERE);
@@ -187,6 +193,15 @@ export default function SummonGenerator() {
 
   const cur = at(root, path);
   const setPath = (p: number[]) => setPathRaw(validPath(root, p));
+  // On a phone the tree is in the preview sheet: picking an entity there closes it and shows its settings.
+  const closeSheet = useRef<() => void>(() => {});
+  const editor = useRef<HTMLElement>(null);
+  const pickInTree = (p: number[]) => {
+    setPath(p);
+    if (!isPhoneWidth()) return;
+    closeSheet.current();
+    setTimeout(() => editor.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  };
   const setCur = (p: Partial<MobSpec>) => setRootRaw((r) => updateAt(r, validPath(r, path), (m) => ({ ...m, ...p })));
   // Picking another entity keeps what fits; the special settings belong to the old one.
   const onMob = (p: Partial<MobSpec>) => setCur(p.entity !== undefined && p.entity !== cur.entity ? { ...p, extra: {}, stack: undefined, trades: undefined, pose: undefined, items: undefined } : p);
@@ -276,7 +291,7 @@ export default function SummonGenerator() {
             text={t('Position')}
             help={t('~ is where the command runs (you, or the command block) and ~2 is 2 blocks further. ^ ^ ^3 is 3 blocks in front of where you look. A plain number is an exact coordinate.')}
           />
-          <div className="inline">
+          <div className="inline pos-input">
             {(['X', 'Y', 'Z'] as const).map((axis, i) => (
               <label key={axis} className="give-inline-label">
                 {axis}
@@ -284,7 +299,8 @@ export default function SummonGenerator() {
                   className="input mono sm-num"
                   value={pos[i]}
                   placeholder="~"
-                  spellCheck={false}
+                  {...codeInput}
+                  enterKeyHint="done"
                   onChange={(e) => setPos(pos.map((p, j) => (j === i ? e.target.value : p)) as Pos)}
                 />
               </label>
@@ -431,9 +447,10 @@ export default function SummonGenerator() {
   const preview = (
     <Panel title={t('preview')}>
       <div className="sm-tree">
-        <EntityCard m={root} path={[]} current={path} onPick={(p) => setPath(p)} />
+        <TreeCloser onReady={(close) => (closeSheet.current = close)} />
+        <EntityCard m={root} path={[]} current={path} onPick={pickInTree} />
       </div>
-      <p className="note">{count(root) > 1 ? t('Riders are drawn above what they ride. Click one to edit it.') : t('Add riders on the Riders tab to stack entities.')}</p>
+      <p className="note">{count(root) > 1 ? onTouch(t('Riders are drawn above what they ride. Tap one to edit it.'), t('Riders are drawn above what they ride. Click one to edit it.')) : t('Add riders on the Riders tab to stack entities.')}</p>
     </Panel>
   );
 
@@ -474,7 +491,7 @@ export default function SummonGenerator() {
   );
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench preview={preview} output={output} peek={<span className="mono">{result.command}</span>} action={<CopyButton text={result.command} label={t('copy')} />}>
       <section className="panel" aria-label={t('Presets')}>
         <div className="opt-row">
           <h2 className="panel-title">{t('// start from')}</h2>
@@ -498,7 +515,7 @@ export default function SummonGenerator() {
           />
         )}
       </section>
-      <section className="panel give-editor" aria-label={t('Entity editor')}>
+      <section ref={editor} className="panel give-editor" aria-label={t('Entity editor')}>
         {breadcrumb}
         <Tabs tabs={tabs} value={tab} onChange={setTab} label={t('Entity settings')} idPrefix="summon" />
         <TabPanel idPrefix="summon" id={tab}>

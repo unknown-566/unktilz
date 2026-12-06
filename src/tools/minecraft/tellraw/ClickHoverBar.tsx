@@ -1,3 +1,4 @@
+import { onTouch } from '../../../lib/touch';
 import { useState } from 'react';
 import { Help } from '../../../components/Help';
 import { Segmented } from '../../../components/ui';
@@ -70,7 +71,10 @@ export function ClickHoverBar({
               sign
                 ? t('Select a line\'s text and press the button: clicking the sign runs the command (as an operator). Player name, score and translated text are filled in by the game.')
                 : chat
-                ? t('Select part of the text, pick what it does and press the button. On click: open a link, run a command, write into the chat box or copy. On hover: a bubble with text when pointing at it. Player name, score and translated text are filled in by the game for each player.')
+                ? onTouch(
+                    t('Tap words of the text above to pick them, pick what they do and press the button. On click: open a link, run a command, write into the chat box or copy. On hover: a bubble with text when pointing at it. Player name, score and translated text are filled in by the game for each player.'),
+                    t('Select part of the text, pick what it does and press the button. On click: open a link, run a command, write into the chat box or copy. On hover: a bubble with text when pointing at it. Player name, score and translated text are filled in by the game for each player.'),
+                  )
                 : t('Player name, score and translated text are filled in by the game for each player.')
             }
           />

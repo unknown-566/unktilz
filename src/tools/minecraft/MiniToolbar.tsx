@@ -51,12 +51,27 @@ const KEYS = [
   ['key.playerlist', t('player list')],
 ];
 
+// "Click into the name…", "Select part of the text…": on a phone the word chips (and their field
+// buttons) do that, so these hints are left out there.
+const mouseOnly = (hint: string) => /click|select part|klikněte|označte|vyberte část/i.test(hint);
+
 const colorInput = { width: 32, height: 32, padding: 0, border: 0, background: 'none', cursor: 'pointer', flex: 'none' } as const;
 
 /**
  * MiniMessage formatting bar. Buttons never take focus, so the field being edited keeps its
  * selection and `onWrap` wraps exactly that text.
  */
+/** On a phone the effects (gradient, rainbow…) wait behind a tap, so the colors stay close to the text. */
+function Effects({ folded, children }: { folded: boolean; children: React.ReactNode }) {
+  if (!folded) return <>{children}</>;
+  return (
+    <details className="effect-fold">
+      <summary>{t('effects: gradient, rainbow, any color…')}</summary>
+      {children}
+    </details>
+  );
+}
+
 export function MiniToolbar({
   onWrap,
   onInsert,
@@ -145,7 +160,7 @@ export function MiniToolbar({
   return (
     <div className="mini-toolbar">
       {/* On a phone, words are picked by tapping them (WordPicker says how), not by selecting. */}
-      {hint && !(isTouch && hint === t('Select part of the text, then pick a color or style.')) && <p className="note">{hint}</p>}
+      {hint && !(isTouch && mouseOnly(hint)) && <p className="note">{hint}</p>}
       {isTouch && <WordPicker />}
       <div className="seg compact" role="group" aria-label={t('Color')}>
         {MC_COLORS.map((c) => (
@@ -163,6 +178,7 @@ export function MiniToolbar({
       </div>
 
       {!basic && (
+      <Effects folded={isTouch}>
       <div className="effect-box">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, minWidth: 0 }}>
           <Segmented label={t('Effect')} value={effect} onChange={setEffect} compact options={effects} />
@@ -269,6 +285,7 @@ export function MiniToolbar({
           <Help label={effect} text={EFFECT_HELP[effect]} />
         </div>
       </div>
+      </Effects>
       )}
 
       {placeholders.length > 0 && (

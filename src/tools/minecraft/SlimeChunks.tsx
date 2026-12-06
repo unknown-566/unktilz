@@ -3,8 +3,10 @@ import { NumberField, Panel, Stat, TextField, num } from '../../components/ui';
 import { isSlimeChunk, parseSeed } from '../../lib/mc/slime';
 import { Workbench } from '../../components/Workbench';
 import { t } from '../../lib/i18n-core';
+import { isTouch, onTouch } from '../../lib/touch';
 
-const R = 12; // chunks around the center → 25×25 grid
+// Chunks around the center: 25×25 on a computer, 15×15 on a phone (squares big enough for a finger).
+const R = typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches ? 7 : 12;
 
 export default function SlimeChunks() {
   const [seedText, setSeedText] = useState('');
@@ -99,12 +101,38 @@ export default function SlimeChunks() {
           <Stat label={t('slime chunk')} value={isSlimeChunk(seed!, sel[0], sel[1]) ? 'yes' : 'no'} />
         </div>
       )}
-      <p className="note">{t('Outlined square: your chunk. Click a square for its block range.')}</p>
+      {isTouch && (
+        <div className="slime-move" role="group" aria-label={t('Move the map')}>
+          {(
+            [
+              ['←', -1, 0, t('west')],
+              ['↑', 0, -1, t('north')],
+              ['↓', 0, 1, t('south')],
+              ['→', 1, 0, t('east')],
+            ] as const
+          ).map(([arrow, dx, dz, name]) => (
+            <button
+              key={name}
+              type="button"
+              className="btn"
+              aria-label={t('{n} chunks {dir}', { n: R, dir: name })}
+              onClick={() => {
+                setX(String(Math.floor(num(x)) + dx * R * 16));
+                setZ(String(Math.floor(num(z)) + dz * R * 16));
+              }}
+            >
+              {arrow}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="note">{onTouch(t('Outlined square: your chunk. Tap a square for its block range; the arrows move the map.'), t('Outlined square: your chunk. Click a square for its block range.'))}</p>
     </Panel>
   );
 
   return (
-    <Workbench preview={map}>
+    // The map is what you look at: on a phone it stays in the page, under the seed.
+    <Workbench preview={map} sheet={false}>
       <section className="panel" aria-label={t('Seed and position')}>
         <TextField
           label={t('World seed')}
@@ -116,8 +144,8 @@ export default function SlimeChunks() {
           help={t('Type /seed in the game to see it (needs operator or cheats). Words work too: the game turns a text seed into a number the same way.')}
         />
         <div className="fields">
-          <NumberField label={t('Your X')} value={x} onChange={setX} />
-          <NumberField label={t('Your Z')} value={z} onChange={setZ} />
+          <NumberField label={t('Your X')} value={x} onChange={setX} signed />
+          <NumberField label={t('Your Z')} value={z} onChange={setZ} signed />
         </div>
         <p className="note">
           {t('Slimes spawn in slime chunks below Y 40 in any light level, except in mushroom fields. Bedrock Edition uses a different rule.')}

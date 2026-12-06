@@ -27,3 +27,6 @@ export const signedInput = { type: 'text', inputMode: 'text', pattern: '-?[0-9]*
 
 /** Focus right away on a computer; on a phone that would cover the page with the keyboard. */
 export const autoFocusOnDesktop = !isTouch;
+
+/** A phone-sized screen (the same width as the phone layout in styles.css), checked when called. */
+export const isPhoneWidth = () => typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches;

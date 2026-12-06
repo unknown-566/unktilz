@@ -147,7 +147,7 @@ export default function EnchantOrder() {
         )}
         {solution && (
           <>
-            <div className="stats" aria-live="polite">
+            <div className="stats en-total" aria-live="polite">
               <Stat label={t('levels in total')} value={fmtNum(solution.total)} />
               <Stat label={t('most expensive step')} value={fmtNum(solution.max)} />
               <Stat label={t('XP points, at least')} value={fmtNum(plan.reduce((a, st) => a + pointsFor(st.cost), 0))} />

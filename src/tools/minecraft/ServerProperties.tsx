@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState } from 'react';
+import { isPhoneWidth } from '../../lib/touch';
 import { SavedPanel } from '../../components/SavedPanel';
 import { useAutosave } from '../../lib/saved';
 import { Segmented, TabPanel, Tabs, Toggle } from '../../components/ui';
@@ -176,9 +177,25 @@ export default function ServerProperties() {
       </div>
     ));
 
+  // On a phone the whole bar would cover a third of the screen: only the search stays on top there.
+  const phone = isPhoneWidth();
+  const search = (
+    <input
+      className="input"
+      type="search"
+      aria-label={t('Search settings')}
+      placeholder={t('search settings… e.g. whitelist, port')}
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      autoCapitalize="off"
+      enterKeyHint="search"
+      style={{ flex: '1 1 200px' }}
+    />
+  );
+
   return (
     <>
-      <section className="sticky-bar" aria-label={t('File')}>
+      <section className={phone ? undefined : 'sticky-bar'} aria-label={t('File')}>
         <div className="inline" style={{ alignItems: 'center' }}>
           <button type="button" className="btn" onClick={() => file.current?.click()}>
             {t('Open file')}
@@ -196,15 +213,7 @@ export default function ServerProperties() {
           <button type="button" className="btn btn-primary" onClick={save}>
             {t('Save server.properties')}
           </button>
-          <input
-            className="input"
-            type="search"
-            aria-label={t('Search settings')}
-            placeholder={t('search settings… e.g. whitelist, port')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            style={{ flex: '1 1 200px' }}
-          />
+          {!phone && search}
           <input ref={file} type="file" accept=".properties,.txt" hidden onChange={(e) => open(e.target.files?.[0])} />
         </div>
         <p className="note" style={{ marginTop: 8 }}>
@@ -217,6 +226,7 @@ export default function ServerProperties() {
           </p>
         )}
       </section>
+      {phone && <div className="sticky-bar sp-search">{search}</div>}
 
       <section className="panel" aria-label={t('Settings')}>
         {q ? (

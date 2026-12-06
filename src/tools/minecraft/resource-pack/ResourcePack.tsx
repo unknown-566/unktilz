@@ -259,7 +259,17 @@ export default function ResourcePack() {
   );
 
   return (
-    <Workbench preview={<Preview live={live} doc={doc} vanilla={vanilla} active={active} title={activeTitle} />} output={output}>
+    <Workbench
+      preview={<Preview live={live} doc={doc} vanilla={vanilla} active={active} title={activeTitle} />}
+      output={output}
+      // Phones: the closed sheet's bar says what's changed and downloads the pack right away.
+      peek={n ? plural(n, ['{n} changed texture', '{n} changed textures'], ['{n} změněná textura', '{n} změněné textury', '{n} změněných textur']) : undefined}
+      action={
+        <button type="button" className="btn btn-primary btn-sm" onClick={download} disabled={!vanilla}>
+          {t('.zip')}
+        </button>
+      }
+    >
       <GamePanel vanilla={vanilla} wanted={doc.version} onLoaded={onLoaded} />
       <PackPanel doc={doc} vanilla={vanilla} onChange={patch} iconFromTexture={iconFromTexture} />
       {vanilla && (

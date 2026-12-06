@@ -20,9 +20,9 @@ export default function ChunkFinder() {
     <>
       <section className="panel" aria-label={t('Block coordinates')}>
         <div className="fields">
-          <NumberField label={t('Block X')} value={x} onChange={setX} placeholder="0" />
-          <NumberField label={t('Block Y')} value={y} onChange={setY} />
-          <NumberField label={t('Block Z')} value={z} onChange={setZ} placeholder="0" />
+          <NumberField label={t('Block X')} value={x} onChange={setX} signed placeholder="0" />
+          <NumberField label={t('Block Y')} value={y} onChange={setY} signed />
+          <NumberField label={t('Block Z')} value={z} onChange={setZ} signed placeholder="0" />
         </div>
       </section>
 

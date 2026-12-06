@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { SavedPanel } from '../../components/SavedPanel';
 import { useAutosave } from '../../lib/saved';
 import { plainText } from '../../lib/mc/minimessage';
-import { Output, Panel, Segmented, useCopy } from '../../components/ui';
+import { CopyButton, Output, Panel, Segmented, useCopy } from '../../components/ui';
 import { MC_COLORS, MC_FORMATS, McText, legacyToMiniMessage, miniMessageToLegacy } from '../../lib/mc/text';
 import { CodePalette, applyCode } from './CodePalette';
 import { Workbench } from '../../components/Workbench';
@@ -57,7 +57,7 @@ export default function ColorCodes() {
 
   return (
     <>
-      <Workbench preview={preview} output={result}>
+      <Workbench preview={preview} output={result} peek={<span className="mono">{output}</span>} action={<CopyButton text={output} label={t('copy')} />}>
       <section className="panel" aria-label={t('Converter')}>
         <div className="opt-row">
           <span className="opt-label" id="dir">
@@ -93,7 +93,7 @@ export default function ColorCodes() {
 
       <Panel title={t('colors')}>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table cc-table">
             <thead>
               <tr>
                 <th scope="col">{t('color')}</th>
@@ -129,7 +129,7 @@ export default function ColorCodes() {
 
       <Panel title={t('formats')}>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table cc-table">
             <thead>
               <tr>
                 <th scope="col">{t('format')}</th>

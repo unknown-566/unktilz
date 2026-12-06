@@ -13,6 +13,7 @@ import { Combo } from '../give/Pickers';
 import { BlockDataEditor, StatesEditor } from './BlockDataEditor';
 import { blockView } from './blockView';
 import { fmtNum, t } from '../../../lib/i18n-core';
+import { codeInput, isTouch } from '../../../lib/touch';
 
 type Draft = { spec: BlockSpec; version: GiveVersion };
 
@@ -61,7 +62,7 @@ const PRESETS: { label: string; make: () => BlockSpec }[] = [
 
 function PosInput({ value, onChange, label: text }: { value: Pos; onChange: (p: Pos) => void; label: string }) {
   return (
-    <div className="inline">
+    <div className="inline pos-input">
       {(['X', 'Y', 'Z'] as const).map((axis, i) => (
         <label key={axis} className="give-inline-label">
           {axis}
@@ -70,7 +71,8 @@ function PosInput({ value, onChange, label: text }: { value: Pos; onChange: (p: 
             aria-label={`${text} ${axis}`}
             value={value[i]}
             placeholder="~"
-            spellCheck={false}
+            {...codeInput}
+            enterKeyHint="done"
             onChange={(e) => onChange(value.map((p, j) => (j === i ? e.target.value : p)) as Pos)}
           />
         </label>
@@ -98,20 +100,35 @@ function SignPreview({ spec }: { spec: BlockSpec }) {
 function ChestPreview({ spec }: { spec: BlockSpec }) {
   const slots = slotsOf(spec.block);
   const cols = slots === 5 ? 5 : slots === 9 ? 3 : 9;
+  // Names are only in the tooltip with a mouse: a tap on a slot shows its item under the grid.
+  const [picked, setPicked] = useState<number | null>(null);
+  const info = (i: number) => {
+    const s = spec.data.items[i];
+    const id = s?.spec ? s.spec.item : s?.item;
+    return id ? `${ITEM_BY_ID.get(id)?.name ?? id} × ${s!.count}` : '';
+  };
   return (
-    <div className="sb-grid" style={{ gridTemplateColumns: `repeat(${cols}, 34px)` }}>
+    <>
+    {/* Slots shrink to fit a phone (9 × 34 px is wider than its screen). */}
+    <div className="sb-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 34px))` }}>
       {Array.from({ length: slots }, (_, i) => {
         const s = spec.data.items[i];
         const id = s?.spec ? s.spec.item : s?.item;
         const name = id ? (ITEM_BY_ID.get(id)?.name ?? id) : '';
         return (
-          <span key={i} className="sb-slot" title={name ? `${name} × ${s!.count}` : undefined}>
+          <span key={i} className={`sb-slot${picked === i ? ' picked' : ''}`} title={name ? `${name} × ${s!.count}` : undefined} onClick={() => setPicked(picked === i ? null : i)}>
             {name && <span className="sb-slot-id">{name.slice(0, 3)}</span>}
             {name && s!.count > 1 && <span className="sb-slot-n">{s!.count}</span>}
           </span>
         );
       })}
     </div>
+    {isTouch && (
+      <p className="note mono sb-slot-info" aria-live="polite">
+        {picked === null ? t('Tap a slot to see what’s in it.') : t('slot {n}: {item}', { n: picked, item: info(picked) || t('empty') })}
+      </p>
+    )}
+    </>
   );
 }
 
@@ -212,7 +229,7 @@ export default function SetblockGenerator() {
   );
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench preview={preview} output={output} peek={<span className="mono">{result.commands[0]}</span>} action={<CopyButton text={result.commands.join('\n')} label={result.commands.length > 1 ? t('copy all') : t('copy')} />}>
       <section className="panel" aria-label={t('Presets')}>
         <div className="opt-row">
           <h2 className="panel-title">{t('// start from')}</h2>

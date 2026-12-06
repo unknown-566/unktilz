@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import { codeInput, isTouch, onTouch, signedInput } from '../../../lib/touch';
 import { useSearchParams } from 'react-router-dom';
 import { Help } from '../../../components/Help';
 import { CopyButton, Toggle } from '../../../components/ui';
@@ -108,7 +109,8 @@ export default function SeedMap() {
   // Made in an effect (not useMemo) so a remount gets fresh workers instead of disposed ones.
   const [engine, setEngine] = useState<SeedMapEngine | null>(null);
   useEffect(() => {
-    const e = new SeedMapEngine();
+    // Phones get two workers: more only heats them up and drains the battery.
+    const e = new SeedMapEngine(isTouch ? 2 : undefined);
     setEngine(e);
     return () => e.dispose();
   }, []);
@@ -363,8 +365,8 @@ export default function SeedMap() {
                 className="input mono"
                 value={seedText}
                 onChange={(e) => setSeedText(e.target.value)}
-                spellCheck={false}
-                autoComplete="off"
+                {...codeInput}
+                enterKeyHint="done"
                 placeholder={t('e.g. -4172144997902289642')}
               />
               <button type="button" className="btn" title={t('Random seed')} onClick={() => setSeedText(randomSeed())}>
@@ -403,8 +405,8 @@ export default function SeedMap() {
           <form className="field" onSubmit={go}>
             <span className="field-label">{t('Go to')}</span>
             <div className="inline sm-goto">
-              <input className="input mono" aria-label="X" placeholder="X" inputMode="numeric" value={gx} onChange={(e) => setGx(e.target.value)} />
-              <input className="input mono" aria-label="Z" placeholder="Z" inputMode="numeric" value={gz} onChange={(e) => setGz(e.target.value)} />
+              <input className="input mono" aria-label="X" placeholder="X" {...signedInput} enterKeyHint="go" value={gx} onChange={(e) => setGx(e.target.value)} />
+              <input className="input mono" aria-label="Z" placeholder="Z" {...signedInput} enterKeyHint="go" value={gz} onChange={(e) => setGz(e.target.value)} />
               <button type="submit" className="btn">
                 {t('go')}
               </button>
@@ -459,7 +461,7 @@ export default function SeedMap() {
         <SavedPanel<Place>
           slug="seed-map:places"
           title={t('my places')}
-          help={t('Click a spot or structure on the map, then save it here. Saved places show as white pins on the map; click one in the list to fly there.')}
+          help={onTouch(t('Tap a spot or structure on the map, then save it here. Saved places show as white pins on the map; tap one in the list to fly there.'), t('Click a spot or structure on the map, then save it here. Saved places show as white pins on the map; click one in the list to fly there.'))}
           saveLabel={t('save place')}
           loadLabel={t('Go to')}
           undoable={false}
@@ -471,7 +473,7 @@ export default function SeedMap() {
             setSelected({ x: d.x, z: d.z, biome: null });
           }}
           describe={(i) => `${i.data.x} ${i.data.y ?? '~'} ${i.data.z}${i.data.seed === world.seed ? '' : ` · seed ${i.data.seed}`}`}
-          emptyText={t('No saved places. Click a spot on the map first.')}
+          emptyText={onTouch(t('No saved places. Tap a spot on the map first.'), t('No saved places. Click a spot on the map first.'))}
         />
         {inView.length > 0 && (
           <section className="panel" aria-label={t('Biomes on the map')}>

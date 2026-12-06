@@ -9,6 +9,7 @@ import { useLive, type LiveAnim, type LiveTexture } from './live';
 import { pngUrl } from './thumbs';
 import { ErrorBoundary } from '../../../components/ErrorBoundary';
 import { t } from '../../../lib/i18n-core';
+import { usePreviewShown } from '../../../components/Workbench';
 
 const Model3D = lazy(() => import('./Model3D'));
 
@@ -43,7 +44,10 @@ function TextureCanvas({ img, area, size, tiles = 1, label, version }: { img: Im
 /** Plays an animation the way the game does: each frame for its ticks (1/20 s), blended if smooth. */
 function PlayingCanvas({ img, anim, size, tiles = 1, label }: { img: Img; anim: LiveAnim; size: number; tiles?: number; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // Not drawn while the phone's preview sheet is closed.
+  const shown = usePreviewShown();
   useEffect(() => {
+    if (!shown) return;
     let raf = 0;
     const total = anim.order.reduce((n, f) => n + f.ticks, 0);
     const start = performance.now();
@@ -69,7 +73,7 @@ function PlayingCanvas({ img, anim, size, tiles = 1, label }: { img: Img; anim: 
     };
     tick();
     return () => cancelAnimationFrame(raf);
-  }, [img, anim, size, tiles]);
+  }, [img, anim, size, tiles, shown]);
   return <canvas ref={ref} className="rp-preview-canvas" aria-label={label} />;
 }
 

@@ -2,6 +2,47 @@
 
 What changed in each version of unktilz. Version numbers go up like this: the middle number for new features, the last number for fixes.
 
+## [1.31.0] - 2026-12-06
+
+- Phones: every Minecraft tool checked and made comfortable for a finger
+- The closed preview bar shows the command (or file) and has its Copy / Download button, so you rarely need to open it
+- Skin editor: two fingers zoom and move the flat texture
+- Text formatting: buttons to pick which field (line 1, line 2…) the word chips format, and the effects fold away
+- Slime chunks, seed map, circle generator: buttons and bigger tap areas instead of mouse-only things
+- Coordinates take a minus sign, seeds and codes no longer get capitals or autocorrect
+
+### Added
+- Text formatting bars (signs, books, lecterns and other tools with several fields): when there's more than one field, buttons above the word chips pick which field they format, without opening the keyboard.
+- Touch screens: tapping an & colour code shows which one was added for a moment.
+- Skin editor: two fingers pinch-zoom the flat texture (up to 4×) and move it; the second finger cancels the stroke it started.
+- Slime chunks: ← ↑ ↓ → buttons move the map by its width on touch screens.
+- Circle generator: ◀ layer N of M ▶ under the guide on touch screens (the mouse wheel did this before).
+- Setblock: tap a container slot to see what's in it.
+- Tellraw: tap a part of the chat preview to see its hover text and what clicking it does.
+- Advanced server list: tap the player count to show or hide its hover list.
+- Resource pack: a "Pick several" switch to select many textures without Ctrl / Shift, and a ↺ button by each adjust slider.
+
+### Changed
+- Phones: the closed preview bar shows the result and the main button in give, summon, setblock, tellraw, MOTD, colour codes, advanced server list (copy), map art (.litematic) and the resource pack (.zip). Map art's sheet opens by itself the first time there's a result.
+- Phones: the & colour palette is 8 in a row; the MiniMessage bar's fields and colour pickers are finger-sized, and its effects (gradient, rainbow…) are folded under one line on touch screens.
+- Phones: an item with its count and slot puts the item on its own row; X / Y / Z are three equal fields; armor stand poses show the part's name above its three numbers.
+- Give: enchantments, attributes and a mob's equipment are cards on phones; the warning is a ? bubble on touch screens; on phones the version and "start over" sit in the editor instead of the sheet.
+- Summon: picking a mob in the tree on a phone closes the sheet and scrolls to its editor.
+- Setblock: a chest's slots shrink to fit the screen.
+- Slime chunks: the map stays in the page under the seed (15 × 15 chunks on phones).
+- Seed map: on phones the seed comes first, then the map (half the screen high), then the rest; markers and pins are easier to tap; it uses 2 workers on touch screens.
+- Server status: the result comes right under the address on phones, before the favourites; the keyboard shows a URL layout with "Go".
+- server.properties: on phones only the search sticks to the top.
+- Colour codes: one card per colour on phones instead of a 5-column table.
+- Enchantment order: the total cost stays at the bottom of the screen on phones while you scroll the steps.
+- Resource pack: on phones the texture comes first, as wide as the screen, with the tools under it; the animated preview pauses while the sheet is closed.
+- Coordinates (chunk finder, nether portal, slime chunks, seed map, setblock, summon) get a keyboard with a minus sign; seeds and positions get no capitals or autocorrect.
+- Hints that talked about clicking, hovering, the mouse wheel or keys say what to do with a finger on touch screens (skin editor, resource pack, seed map, tellraw, server list, MOTD, circle generator, slime chunks, server status).
+
+### Fixed
+- Resource pack: holding "original" with a finger no longer opens the long-press menu or gets stuck.
+- Advanced server list: the players' hover box wraps instead of running off a phone screen; the tabs wrap too.
+
 ## [1.30.0] - 2026-12-06
 
 - Phones: the preview sheet closes with a tap beside it, and the phone's Back button closes what's open first

@@ -11342,6 +11342,275 @@ a.btn[aria-disabled='true'] {
   }
 }
 
+/* ================= Phones (1.31): the Minecraft tools ================= */
+
+/* Which field the word chips format, when a panel has several (WordPicker.tsx). */
+.word-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.word-fields button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--chip-line);
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.word-fields button[aria-pressed='true'] {
+  border-color: var(--accent-text);
+  background: var(--raise);
+  color: var(--fg);
+}
+/* The & code just added (CodePalette.tsx, touch screens). */
+.cp-last {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--muted);
+}
+/* The text bar's effects, folded away on touch screens (MiniToolbar.tsx). */
+.effect-fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: calc(13px * var(--text-scale, 1));
+  color: var(--muted);
+}
+.effect-fold[open] > summary {
+  margin-bottom: 8px;
+}
+/* Slime chunks: moving the map with buttons (touch screens). */
+.slime-move {
+  display: flex;
+  gap: 8px;
+}
+.slime-move .btn {
+  flex: 1;
+  min-height: 44px;
+}
+/* Circle generator: ◀ layer ▶ under the guide (touch screens). */
+.layer-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.layer-step .btn {
+  min-width: 56px;
+  min-height: 44px;
+}
+/* Setblock: the slot picked in the container. */
+.sb-slot.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sb-slot-info {
+  margin: 8px 0 0;
+  text-align: center;
+}
+/* Tellraw: what a tapped hover / click part does. */
+.tr-tapped {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  /* ---- the & code colors: 8 in a row ---- */
+  .code-colors {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .code-colors button {
+    min-width: 0 !important;
+    min-height: 36px;
+  }
+  /* ---- the MiniMessage bar: finger-sized color pickers, fields and boxes ---- */
+  .mini-toolbar .select,
+  .mini-toolbar .input {
+    min-height: 44px !important;
+  }
+  .mini-toolbar input[type='color'] {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .effect-opts label:has(> input[type='checkbox']) {
+    min-height: 40px;
+    font-size: calc(13px * var(--text-scale, 1)) !important;
+  }
+  .effect-opts input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---- an item with how many and where (setblock, summon, lectern): the item gets the whole row ---- */
+  .sm-stack {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sm-stack > :first-child {
+    grid-column: 1 / -1;
+  }
+  .sm-stack .give-num {
+    width: auto;
+  }
+  /* ---- X Y Z: three equal fields ---- */
+  .pos-input {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pos-input .give-inline-label {
+    min-width: 0;
+  }
+  .pos-input .sm-num {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  /* ---- armor stand pose: the part's name above its three numbers ---- */
+  .sm-pose {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sm-pose > span:first-child {
+    display: none;
+  }
+  .sm-pose > .give-list-name {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+
+  /* ---- give: enchantments and equipment as cards (name, then the controls) ---- */
+  .give-list li {
+    flex-wrap: wrap;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .give-list-name {
+    flex: 1 1 100%;
+  }
+  .give-list li > .btn-sm {
+    margin-left: auto;
+    min-width: 44px;
+  }
+  .give-attr {
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .give-equip {
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    gap: 8px;
+  }
+  .give-equip > :nth-child(-n + 2) {
+    flex: 1 1 100%;
+  }
+
+  /* ---- setblock: a chest's slots shrink to the screen ---- */
+  .sb-grid {
+    padding: 6px;
+  }
+  .sb-slot {
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* ---- resource pack: the texture first and as wide as the screen, the tools under it ---- */
+  .rp-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rp-stage {
+    order: -1;
+  }
+  .rp-canvas {
+    width: 100%;
+    height: auto;
+  }
+  .rp-editor-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---- skin editor: two fingers zoom the flat texture, which then scrolls ---- */
+  .sk-2d.zoomed {
+    max-height: 70vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .sk-2d.zoomed canvas {
+    max-width: none;
+    margin: 0;
+  }
+
+  /* ---- seed map: the seed first, then the map, then the rest ---- */
+  .sm-side {
+    display: contents;
+  }
+  .sm-side > :first-child {
+    order: -2;
+  }
+  .sm-map {
+    height: 50dvh;
+    min-height: 280px;
+  }
+
+  /* ---- color codes: a card per color instead of a 5-column table ---- */
+  .cc-table thead {
+    display: none;
+  }
+  .cc-table,
+  .cc-table tbody {
+    display: block;
+  }
+  .cc-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cc-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .cc-table td:first-child {
+    flex: 1 1 100%;
+  }
+  .cc-table td .btn {
+    min-width: 0 !important;
+    min-height: 40px;
+  }
+
+  /* ---- enchantment order: the total stays in sight while the steps scroll ---- */
+  .en-total {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 72px 10px 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---- server list: the hover box wraps instead of running off the screen ---- */
+  .mc-tooltip {
+    white-space: pre-wrap;
+    max-width: min(280px, 80vw);
+  }
+}
+
 /* ---- picking words to format with a finger (WordPicker.tsx) ---- */
 .word-pick {
   display: flex;

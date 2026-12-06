@@ -17,6 +17,9 @@ const usePhone = () =>
 /** False while the preview is tucked away in the closed sheet: animations and 3D can pause then. */
 const ShownContext = createContext(true);
 export const usePreviewShown = () => useContext(ShownContext);
+/** Closes the phone's preview sheet (does nothing elsewhere): for previews you pick things in. */
+const CloseContext = createContext<() => void>(() => {});
+export const useCloseSheet = () => useContext(CloseContext);
 
 /**
  * Editor on the left, preview (and output) on the right in a column that stays on screen while the editor scrolls.
@@ -112,8 +115,10 @@ export function Workbench({
         )}
         <div className="wb-sheet-body">
           <ShownContext.Provider value={!isSheet || open}>
-            <div className="wb-preview">{preview}</div>
-            {output && <div className="wb-output">{output}</div>}
+            <CloseContext.Provider value={() => setOpen(false)}>
+              <div className="wb-preview">{preview}</div>
+              {output && <div className="wb-output">{output}</div>}
+            </CloseContext.Provider>
           </ShownContext.Provider>
         </div>
       </div>

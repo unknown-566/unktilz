@@ -1,4 +1,4 @@
-import { isTouch } from '../../../lib/touch';
+import { isTouch, onTouch } from '../../../lib/touch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Help } from '../../../components/Help';
@@ -242,8 +242,8 @@ export default function SkinEditor() {
     setClip({ ...copyRect(doc.pixels, selection), x: selection.x, y: selection.y, from: SLOT[active] });
     say(
       other
-        ? t('Copied {w}×{h} pixels. Switch to {slot} and press Ctrl+V to paste.', { w: selection.w, h: selection.h, slot: SLOT[1 - active] })
-        : t('Copied {w}×{h} pixels. Press Ctrl+V to paste.', { w: selection.w, h: selection.h }),
+        ? onTouch(t('Copied {w}×{h} pixels. Switch to {slot} and tap paste.', { w: selection.w, h: selection.h, slot: SLOT[1 - active] }), t('Copied {w}×{h} pixels. Switch to {slot} and press Ctrl+V to paste.', { w: selection.w, h: selection.h, slot: SLOT[1 - active] }))
+        : onTouch(t('Copied {w}×{h} pixels. Tap paste to put them somewhere else.', { w: selection.w, h: selection.h }), t('Copied {w}×{h} pixels. Press Ctrl+V to paste.', { w: selection.w, h: selection.h })),
     );
     return true;
   };
@@ -253,7 +253,7 @@ export default function SkinEditor() {
     set({ tool: 'select' });
     setSelection(null);
     placeFloat({ w: clip.w, h: clip.h, data: clip.data, x: clip.x, y: clip.y });
-    say(t('Drag the pasted pixels into place (or use the arrow keys), then press Enter. Esc cancels.'));
+    say(onTouch(t('Drag the pasted pixels into place, then tap place.'), t('Drag the pasted pixels into place (or use the arrow keys), then press Enter. Esc cancels.')));
     return true;
   };
 
@@ -267,7 +267,7 @@ export default function SkinEditor() {
     const names = items.map((i) => PART_LABEL[i.part][i.layer === 'base' ? 0 : 1].toLowerCase());
     dst.commit(t('Copied {parts} from {slot}', { parts: names.length > 3 ? plural(names.length, ['{n} part', '{n} parts'], ['{n} část', '{n} části', '{n} částí']) : names.join(', '), slot: SLOT[from] }));
     if (to !== active) switchTo(to);
-    say(t('Copied to {slot}. Ctrl+Z undoes it.', { slot: SLOT[to] }));
+    say(onTouch(t('Copied to {slot}. Undo takes it back.', { slot: SLOT[to] }), t('Copied to {slot}. Ctrl+Z undoes it.', { slot: SLOT[to] })));
   };
 
   const setModel = (m: Model) => {
@@ -511,7 +511,7 @@ export default function SkinEditor() {
           <section className="panel" aria-label={t('Flat texture')}>
             <div className="opt-row">
               <h2 className="panel-title">{t('// texture')}</h2>
-              <Help label={t('Texture')} text={t('The skin file itself, unfolded. You can paint here too. The darker hatched areas aren\'t used by the game. With Select (M) you can drag a box and copy it.')} />
+              <Help label={t('Texture')} text={onTouch(t('The skin file itself, unfolded. You can paint here too, and two fingers zoom in. The darker hatched areas aren’t used by the game. With Select you can drag a box and copy it.'), t('The skin file itself, unfolded. You can paint here too. The darker hatched areas aren\'t used by the game. With Select (M) you can drag a box and copy it.'))} />
             </div>
             <TextureView
               doc={doc}
@@ -533,19 +533,21 @@ export default function SkinEditor() {
                 {float ? (
                   <>
                     <button type="button" className="btn btn-sm btn-primary" onClick={dropFloat}>
-                      {t('place (Enter)')}
+                      {onTouch(t('place'), t('place (Enter)'))}
                     </button>
                     <button type="button" className="btn btn-sm" onClick={cancelFloat}>
-                      {t('cancel (Esc)')}
+                      {onTouch(t('cancel'), t('cancel (Esc)'))}
                     </button>
                   </>
                 ) : (
                   <>
                     <button type="button" className="btn btn-sm" onClick={copy} disabled={!selection}>
-                      {t('copy (Ctrl+C)')}
+                      {onTouch(t('copy'), t('copy (Ctrl+C)'))}
                     </button>
                     <button type="button" className="btn btn-sm" onClick={paste} disabled={!clip}>
-                      {clip ? t('paste {w}×{h} from {from} (Ctrl+V)', { w: clip.w, h: clip.h, from: clip.from }) : t('paste (Ctrl+V)')}
+                      {clip
+                        ? onTouch(t('paste {w}×{h} from {from}', { w: clip.w, h: clip.h, from: clip.from }), t('paste {w}×{h} from {from} (Ctrl+V)', { w: clip.w, h: clip.h, from: clip.from }))
+                        : onTouch(t('paste'), t('paste (Ctrl+V)'))}
                     </button>
                   </>
                 )}
@@ -587,7 +589,7 @@ export default function SkinEditor() {
           <SavedPanel<SavedSkin>
             slug="skin-editor"
             title={t('skin library')}
-            help={t('Keep skins you made or like. Opening one puts it in the skin you\'re editing now (Ctrl+Z brings the old one back).')}
+            help={onTouch(t('Keep skins you made or like. Opening one puts it in the skin you’re editing now (undo brings the old one back).'), t('Keep skins you made or like. Opening one puts it in the skin you\'re editing now (Ctrl+Z brings the old one back).'))}
             saveLabel={t('save skin')}
             loadLabel={t('Open')}
             undoable={false}

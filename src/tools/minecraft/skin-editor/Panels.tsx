@@ -1,4 +1,4 @@
-import { isTouch } from '../../../lib/touch';
+import { isTouch, onTouch } from '../../../lib/touch';
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { Help } from '../../../components/Help';
 import { UploadIcon } from '../../../components/icons';
@@ -123,9 +123,17 @@ const TOOLS: { id: ToolId; label: string; key: string; help: string }[] = [
   { id: 'pencil', label: t('Pencil'), key: 'B', help: t('Paints pixels in the chosen color. Drag to draw.') },
   { id: 'eraser', label: t('Eraser'), key: 'E', help: t('Makes outer-layer pixels see-through. The base layer can’t be erased (the game would show black), paint over it instead.') },
   { id: 'fill', label: t('Fill'), key: 'G', help: t('Fills a patch of one color. It stays on the side of the box you click, so it never runs onto the next face.') },
-  { id: 'shade', label: t('Shade'), key: 'S', help: t('Makes pixels a bit lighter or darker each time you go over them. Great for shadows and folds. Hold Shift for the opposite.') },
-  { id: 'picker', label: t('Picker'), key: 'I', help: t('Click a pixel to use its color. You can also Alt + click with any tool.') },
-  { id: 'select', label: t('Select'), key: 'M', help: t('Drag a box on the flat texture, then Ctrl+C. Switch to the other skin and Ctrl+V, drag it into place and press Enter.') },
+  { id: 'shade', label: t('Shade'), key: 'S', help: onTouch(t('Makes pixels a bit lighter or darker each time you go over them (pick which below). Great for shadows and folds.'), t('Makes pixels a bit lighter or darker each time you go over them. Great for shadows and folds. Hold Shift for the opposite.')) },
+  { id: 'picker', label: t('Picker'), key: 'I', help: onTouch(t('Tap a pixel to use its color.'), t('Click a pixel to use its color. You can also Alt + click with any tool.')) },
+  {
+    id: 'select',
+    label: t('Select'),
+    key: 'M',
+    help: onTouch(
+      t('Drag a box on the flat texture, then tap copy. Switch to the other skin, tap paste, drag it into place and tap place.'),
+      t('Drag a box on the flat texture, then Ctrl+C. Switch to the other skin and Ctrl+V, drag it into place and press Enter.'),
+    ),
+  },
 ];
 
 const ICON_PATHS: Record<ToolId, ReactNode> = {
@@ -227,7 +235,7 @@ export function Toolbox({
         const tt = TOOLS.find((x) => x.id === settings.tool)!;
         return (
           <p className="note sk-toolhelp">
-            <b>{tt.label}</b> <kbd className="sk-kbd">{tt.key}</kbd> {tt.help}
+            <b>{tt.label}</b> {!isTouch && <kbd className="sk-kbd">{tt.key}</kbd>} {tt.help}
           </p>
         );
       })()}
@@ -388,7 +396,7 @@ export function HistoryPanel({ doc }: { doc: SkinDoc }) {
     <section className="panel" aria-label={t('History')}>
       <div className="opt-row">
         <h2 className="panel-title">{t('// history')}</h2>
-        <Help label={t('History')} text={t('Every change is a step. Click a step to go back to how the skin looked then; Ctrl+Z / Ctrl+Y step back and forward. Steps after the current one are kept until you change something new.')} />
+        <Help label={t('History')} text={onTouch(t('Every change is a step. Tap a step to go back to how the skin looked then. Steps after the current one are kept until you change something new.'), t('Every change is a step. Click a step to go back to how the skin looked then; Ctrl+Z / Ctrl+Y step back and forward. Steps after the current one are kept until you change something new.'))} />
       </div>
       <ol className="sk-history" ref={list}>
         {doc.steps.map((s, i) => (

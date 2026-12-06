@@ -34,6 +34,10 @@ export function TextureView(p: Props) {
   props.current = p;
   const version = useDoc(p.doc);
   const [width, setWidth] = useState(0);
+  // Two fingers zoom in (up to 4×) and move the zoomed texture; one finger paints.
+  const [mag, setMag] = useState(1);
+  const magRef = useRef(1);
+  magRef.current = mag;
 
   useEffect(() => {
     const ro = new ResizeObserver(() => setWidth(box.current?.clientWidth ?? 0));
@@ -41,7 +45,7 @@ export function TextureView(p: Props) {
     return () => ro.disconnect();
   }, []);
 
-  const zoom = Math.max(3, Math.min(10, Math.floor((width || box.current?.clientWidth || 320) / SKIN)));
+  const zoom = Math.max(3, Math.min(10, Math.floor((width || box.current?.clientWidth || 320) / SKIN))) * mag;
 
   // Draw.
   useEffect(() => {
@@ -139,6 +143,14 @@ export function TextureView(p: Props) {
     let stroke: Stroke | null = null;
     let sel: { x: number; y: number } | null = null;
     let drag: { dx: number; dy: number } | null = null;
+    const fingers = new Map<number, { x: number; y: number }>();
+    let pinch: { d0: number; m0: number; mid: { x: number; y: number } } | null = null;
+    // After a pinch, the finger left on the glass doesn't start painting.
+    let pinched = false;
+    const spread = () => {
+      const [a, b] = [...fingers.values()];
+      return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+    };
 
     const pos = (e: PointerEvent): [number, number] => {
       const r = c.getBoundingClientRect();
@@ -153,6 +165,22 @@ export function TextureView(p: Props) {
 
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      if (e.pointerType === 'touch') {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (fingers.size >= 2) {
+          // The second finger: what the first one started is undone, and it's a pinch instead.
+          stroke?.cancel();
+          stroke = null;
+          if (sel) props.current.onSelection(null);
+          sel = null;
+          drag = null;
+          pinched = true;
+          const { d, mid } = spread();
+          pinch = { d0: d, m0: magRef.current, mid };
+          return;
+        }
+        if (pinched) return;
+      }
       const [x, y] = pos(e);
       const { doc, settings, float, onPick, onSelection, onFloatDrop } = props.current;
       const s = settings.current;
@@ -180,6 +208,28 @@ export function TextureView(p: Props) {
     };
 
     const move = (e: PointerEvent) => {
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && fingers.size >= 2) {
+        const b = box.current!;
+        const { d, mid } = spread();
+        const old = magRef.current;
+        const next = Math.max(1, Math.min(4, pinch.m0 * (d / pinch.d0)));
+        // Keep the spot between the fingers under them, and follow them as they move.
+        const r = b.getBoundingClientRect();
+        const cx = mid.x - r.left;
+        const cy = mid.y - r.top;
+        const k = next / old;
+        const left = (b.scrollLeft + cx) * k - cx - (mid.x - pinch.mid.x);
+        const top = (b.scrollTop + cy) * k - cy - (mid.y - pinch.mid.y);
+        pinch.mid = mid;
+        if (Math.abs(next - old) > 0.01) {
+          magRef.current = next;
+          setMag(next);
+        }
+        requestAnimationFrame(() => b.scrollTo(left, top));
+        return;
+      }
+      if (pinched) return;
       const [x, y] = pos(e);
       const inside = x >= 0 && y >= 0 && x < SKIN && y < SKIN;
       props.current.onHover(inside ? [x, y] : null);
@@ -188,7 +238,10 @@ export function TextureView(p: Props) {
       else if (stroke && inside) stroke.at(x, y, 'always');
     };
 
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      fingers.delete(e.pointerId);
+      if (fingers.size < 2) pinch = null;
+      if (!fingers.size) pinched = false;
       if (stroke) {
         const msg = stroke.end();
         if (msg) props.current.onMessage(msg);
@@ -216,7 +269,7 @@ export function TextureView(p: Props) {
 
   void version;
   return (
-    <div ref={box} className="sk-2d">
+    <div ref={box} className={`sk-2d${mag > 1.01 ? ' zoomed' : ''}`}>
       <canvas ref={cv} aria-label={t('Skin texture, 64 by 64 pixels')} role="img" />
     </div>
   );

@@ -1,4 +1,4 @@
-import { isTouch } from '../../lib/touch';
+import { isTouch, onTouch } from '../../lib/touch';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SavedPanel } from '../../components/SavedPanel';
 import { useAutosave } from '../../lib/saved';
@@ -364,6 +364,8 @@ export default function AdvancedServerList() {
               style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'default', position: 'relative' }}
               onMouseEnter={() => setShowHover(true)}
               onMouseLeave={() => setShowHover(false)}
+              // No hover with a finger: a tap opens and closes the box.
+              onClick={isTouch ? () => setShowHover(!showHover) : undefined}
             >
               {countMode === 'text' && countText.trim() ? (
                 <MiniText text={sample(countText)} />
@@ -395,7 +397,7 @@ export default function AdvancedServerList() {
       <div className="inline" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <p className="note" style={{ flex: '1 1 200px' }}>
           {motds.length > 1 ? `${t('MOTD {n} of {length}, picked at random in the game.', { n: cur + 1, length: motds.length })} ` : ''}
-          {t('Hover the player count to see its hover text.')}
+          {onTouch(t('Tap the player count to see its hover text.'), t('Hover the player count to see its hover text.'))}
         </p>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <label htmlFor="asl-preview-name" className="mono muted" style={{ fontSize: 12 }}>
@@ -517,7 +519,7 @@ export default function AdvancedServerList() {
   const P = 'asl';
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench preview={preview} output={output} peek={<span className="mono">{file}</span>} action={<CopyButton text={yaml} />}>
       <section className="panel" aria-label={t('Profile settings')}>
         <p className="note">{t('A profile is how your server looks in the multiplayer list. Change it here, watch the preview, then download the file.')}</p>
         <Tabs

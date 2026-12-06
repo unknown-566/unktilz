@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { SavedPanel } from '../../components/SavedPanel';
 import { useAutosave } from '../../lib/saved';
-import { Output, Panel } from '../../components/ui';
+import { CopyButton, Output, Panel } from '../../components/ui';
+import { isTouch } from '../../lib/touch';
 import { Workbench } from '../../components/Workbench';
 import { McText } from '../../lib/mc/text';
 import { CodePalette, applyCode } from './CodePalette';
@@ -26,6 +27,7 @@ export default function MotdGenerator() {
   const tooMany = lines.length > 2;
   const motd = lines.slice(0, 2).join('\n');
 
+  const propLine = `motd=${toProperties(motd)}`;
   const preview = (
     <Panel title={t('preview')}>
       <div className="mc-preview" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
@@ -52,7 +54,12 @@ export default function MotdGenerator() {
   );
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench
+      preview={preview}
+      output={output}
+      peek={<span className="mono">{propLine}</span>}
+      action={<CopyButton text={propLine} label={t('copy')} />}
+    >
       <section className="panel" aria-label={t('Edit MOTD')}>
         <div className="field">
           <label htmlFor="motd">{t('MOTD · two lines, & for codes')}</label>
@@ -68,7 +75,7 @@ export default function MotdGenerator() {
           {tooMany && <p className="note">{t('Only the first two lines show in the server list.')}</p>}
         </div>
         <CodePalette onInsert={(code) => applyCode(area.current, text, code, setText)} />
-        <p className="note">{t('Select text, then click a color or style to apply it to just that text.')}</p>
+        {!isTouch && <p className="note">{t('Select text, then click a color or style to apply it to just that text.')}</p>}
       </section>
       <SavedPanel<string>
         slug="motd-generator"

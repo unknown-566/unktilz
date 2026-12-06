@@ -1,4 +1,4 @@
-import { isTouch } from '../../../lib/touch';
+import { isTouch, onTouch } from '../../../lib/touch';
 import { useMemo, useRef, useState } from 'react';
 import { SavedPanel, UndoBar } from '../../../components/SavedPanel';
 import { useAutosave } from '../../../lib/saved';
@@ -96,6 +96,8 @@ export default function TellrawGenerator() {
   // ---- the MiniMessage fields: the toolbars edit whichever one was focused last ----
   const fields = useRef(new Map<Field, HTMLInputElement | HTMLTextAreaElement>());
   const [active, setActive] = useState<Field>('text');
+  // What a hover or click part does is in its tooltip; a finger taps the part to read it instead.
+  const [tapped, setTapped] = useState('');
   const field: Field = spec.mode === 'title' ? active : 'text';
   const edit = (change: (value: string, start: number, end: number) => { next: string; selStart: number; selEnd: number }) => {
     const el = fields.current.get(field);
@@ -127,10 +129,19 @@ export default function TellrawGenerator() {
   const preview = (
     <Panel title={t('preview')}>
       {chat ? (
-        <div className="tr-chat mc-preview">
+        <div
+          className="tr-chat mc-preview"
+          onClick={isTouch ? (ev) => setTapped((ev.target as HTMLElement).closest('[title]')?.getAttribute('title') ?? '') : undefined}
+        >
           <MiniText text={spec.text || ' '} defaultColor="#FFFFFF" />
         </div>
-      ) : (
+      ) : null}
+      {chat && isTouch && tapped && (
+        <p className="note tr-tapped" role="status">
+          {tapped}
+        </p>
+      )}
+      {chat ? null : (
         <div className="tr-screen mc-preview">
           {spec.mode === 'title' && (
             <div className="tr-title-box">
@@ -153,7 +164,7 @@ export default function TellrawGenerator() {
           <div className="tr-hotbar" aria-hidden="true" />
         </div>
       )}
-      {chat && <p className="note">{t('Underlined dots mean the text can be clicked or pointed at: point at it here to see what it does.')}</p>}
+      {chat && <p className="note">{onTouch(t('Underlined dots mean the text can be clicked or pointed at: tap it here to see what it does.'), t('Underlined dots mean the text can be clicked or pointed at: point at it here to see what it does.'))}</p>}
     </Panel>
   );
 
@@ -205,7 +216,12 @@ export default function TellrawGenerator() {
   );
 
   return (
-    <Workbench preview={preview} output={output}>
+    <Workbench
+      preview={preview}
+      output={output}
+      peek={<span className="mono">{result.commands[0]}</span>}
+      action={<CopyButton text={all} label={result.commands.length > 1 ? t('copy all') : t('copy')} />}
+    >
       <section className="panel" aria-label={t('Presets')}>
         <div className="opt-row">
           <h2 className="panel-title">{t('// start from')}</h2>
