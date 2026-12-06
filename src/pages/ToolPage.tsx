@@ -63,6 +63,22 @@ export default function ToolPage() {
   return <ToolView key={tool.reverse ? [tool.slug, tool.reverse].sort().join('|') : tool.slug} slug={tool.slug} />;
 }
 
+/** The tool's description; on a phone a long one shows two lines and a "more" button. */
+function ToolDesc({ text }: { text: string }) {
+  const [more, setMore] = useState(false);
+  const cut = !more && text.length > 110 && matchMedia('(max-width: 700px)').matches;
+  return (
+    <>
+      <p className={`tool-desc${cut ? ' clamped' : ''}`}>{text}</p>
+      {cut && (
+        <button type="button" className="link-btn desc-more" onClick={() => setMore(true)}>
+          {t('more')}
+        </button>
+      )}
+    </>
+  );
+}
+
 // A tool and its reverse share one view, so swapping keeps the arrow rotation and options.
 function ToolView({ slug }: { slug: string }) {
   const tool = getTool(slug)!;
@@ -109,7 +125,7 @@ function ToolView({ slug }: { slug: string }) {
           </button>
         )}
       </div>
-      <p className="tool-desc">{tool.description}</p>
+      <ToolDesc key={tool.slug} text={tool.description} />
     </div>
   );
 

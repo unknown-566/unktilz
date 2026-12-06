@@ -373,4 +373,15 @@ export default {
   Update: 'Aktualizovat',
   'The update downloads ({size}) and installs over this one.': 'Aktualizace se stáhne ({size}) a nainstaluje přes tuhle verzi.',
   'hide the preview': 'skrýt náhled',
+
+  // ---- phones: shared fixes (1.30) ----
+  Close: 'Zavřít',
+  share: 'sdílet',
+  'Share {file}': 'Sdílet {file}',
+  'copied: paste it into a chat': 'zkopírováno: vložte to do chatu',
+  'Tap ↗ to open a finished file in another tool, or share it to Discord or a chat.': 'Klepnutím na ↗ otevřete hotový soubor v jiném nástroji, nebo ho sdílejte na Discord či do chatu.',
+  'Tap ↗ to open a finished file in another tool.': 'Klepnutím na ↗ otevřete hotový soubor v jiném nástroji.',
+  '{n} files': 'souborů: {n}',
+  more: 'více',
+  'When a job in the queue is done, the app saves its result in Documents/unktilz right away. A job with several results saves each file. It stays in the queue, so you can save it again.': 'Když je úloha ve frontě hotová, aplikace hned uloží výsledek do Documents/unktilz. Úloha s více výsledky uloží každý soubor zvlášť. Zůstane ve frontě, takže ji můžete uložit znovu.',
 } as Record<string, string>;

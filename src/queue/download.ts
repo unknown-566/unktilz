@@ -41,8 +41,18 @@ export async function downloadJob(job: Job) {
   const outputs = await getOutputs(job.id);
   if (!outputs?.length) throw new Error(t('The result is no longer stored. Run the job again.'));
   if (outputs.length === 1) return saveBlob(outputs[0].blob, outputs[0].name);
+  // In the app every file is saved by itself: the phone's gallery and apps don't open zips.
+  if (isNative) return void import('../lib/nativeSave').then((m) => m.saveNativeMany(outputs));
   const base = job.file.replace(/\.[^.]+$/, '') || job.slug;
   saveBlob(await zipOutputs(outputs), `${base}.zip`);
+}
+
+/** Android app: hands the job's results to another app through the phone's share sheet. */
+export async function shareJob(job: Job) {
+  const outputs = await getOutputs(job.id);
+  if (!outputs?.length) throw new Error(t('The result is no longer stored. Run the job again.'));
+  const { shareBlobs } = await import('../lib/nativeSave');
+  await shareBlobs(outputs);
 }
 
 const oneDecimal = (n: number) => fmtNum(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 });

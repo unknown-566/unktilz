@@ -90,10 +90,12 @@ Publishing a version: `npm run android:release` builds the APK and creates the G
 What's different in the app (`isNative` in `src/lib/platform.ts`):
 
 - There's no local server. Tools with `desktopOnly: true` (the Video & audio downloader) are left out, and the `/mc-assets` and `/upload/*` requests go straight to Mojang and catbox through Capacitor's native HTTP (`src/lib/nativeHttp.ts`), which CORS doesn't apply to.
-- `saveBlob` (`src/queue/download.ts`) writes files to the phone's Documents/unktilz folder (`src/lib/nativeSave.ts`) and shows a bubble with a Share button (`src/components/SavedToast.tsx`).
-- The phone's Back button goes back a page (`src/components/NativeHost.tsx`).
+- `saveBlob` (`src/queue/download.ts`) writes files to the phone's Documents/unktilz folder (`src/lib/nativeSave.ts`) and shows a bubble with a Share button (`src/components/SavedToast.tsx`). A job with several results saves each file (`saveNativeMany`) instead of a .zip. The share buttons in the queue and on finished files write to the app's cache and open Android's share sheet (`shareJob`, `shareBlobs`), in place of copying a picture, which the WebView can't do.
+- The phone's Back button first closes what's open on top (search, the queue drawer, the preview sheet, the "Open in…" menu: `useOverlay` in `src/lib/overlays.ts`), then goes back a page (`src/components/NativeHost.tsx`).
 - Updates come as a new APK from GitHub releases (see above), not `update.bat`. Saved items live in the app's own storage, separate from the browser's. `/backup` moves them across.
 - The page isn't cross-origin isolated there, so the AI tools run on one thread (slower than on a PC).
+
+Phone helpers for any screen with a finger (`src/lib/touch.ts`): `isTouch`, `onTouch(touchText, mouseText)` for hints that differ, `codeInput` (no capitals, autocorrect or spell check: spread it on fields for seeds, codes and keys; `TextField` takes `code`) and `signedInput` (numbers that may be negative get the text keyboard, as phone number keyboards often have no minus; `NumberField` takes `signed`). `Workbench` takes `peek` (a short result on the closed sheet's bar), `action` (a button on the bar) and `openWhen` (opens the sheet once, at the first result); `usePreviewShown()` is false while the sheet is closed. In `styles.css`, `--bottom-ui` is the height of the sheet's bar, which the queue button, the saved bubble and sticky Run bars keep clear of.
 
 ## Translations (English / Czech)
 

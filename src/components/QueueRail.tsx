@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FocusEvent, type MouseEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { statusText, useQueue, type Job } from '../queue/store';
-import { downloadJob } from '../queue/download';
+import { downloadJob, shareJob } from '../queue/download';
 import { copyPicture, endOutputDrag, fitsAccept, forgetOutputs, isPictureJob, jobFiles, prepareOutputs, sendToTool, startOutputDrag } from '../queue/dragFiles';
-import { CategoryIcon, CopyIcon, DownloadIcon, LayersIcon } from './icons';
+import { CategoryIcon, CopyIcon, DownloadIcon, LayersIcon, ShareIcon } from './icons';
 import { GoLink, useLaunch } from './Transition';
 import { getTool, tools } from '../registry';
 import { t } from '../lib/i18n-core';
+import { isNative } from '../lib/platform';
+import { onTouch } from '../lib/touch';
+import { useOverlay } from '../lib/overlays';
 
 const pct = (j: Job) => `${Math.round((j.status === 'done' ? 1 : j.progress) * 100)}%`;
 
@@ -33,6 +37,7 @@ function OpenIn({ job, onError, onMenu }: { job: Job; onError: (msg: string) => 
   const list = useMemo(() => (open ? toolsFor(job) : []), [open, job]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => onMenu(false), []);
+  useOverlay(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => !box.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node) && setOpen(false);
@@ -58,9 +63,11 @@ function OpenIn({ job, onError, onMenu }: { job: Job; onError: (msg: string) => 
         aria-label={t('Open {file} result in another tool', { file: job.file })}
         title={t('Open in…')}
         onClick={(e) => {
-          // The menu floats over the page next to the button (the rail cuts off what sticks out).
+          // The menu floats over the page next to the button (the rail cuts off what sticks out),
+          // kept on the screen. (Phones show it as a sheet at the bottom: styles.)
           const r = e.currentTarget.getBoundingClientRect();
-          setAt({ left: r.right + 6, top: Math.max(8, Math.min(r.top, window.innerHeight - 340)) });
+          const width = 240;
+          setAt({ left: Math.max(8, Math.min(r.right + 6, window.innerWidth - width - 8)), top: Math.max(8, Math.min(r.top, window.innerHeight - 340)) });
           setOpen(!open);
         }}
       >
@@ -168,11 +175,17 @@ function JobItem({ job, open, onMenu }: { job: Job; open: boolean; onMenu: (open
               <span className="job-pct">{job.status === 'queued' ? '0%' : pct(job)}</span>
             </div>
             <span className="job-file" data-status={err || job.error ? 'error' : copied ? 'ok' : undefined} title={job.error ?? job.file}>
-              {err || job.error || (copied ? t('copied: paste it with Ctrl+V') : job.file)}
+              {err || job.error || (copied ? onTouch(t('copied: paste it into a chat'), t('copied: paste it with Ctrl+V')) : job.file)}
             </span>
           </div>
           <div className="job-actions">
-            {picture && (
+            {/* The app can't put pictures on the clipboard; it shares them to another app instead. */}
+            {done && isNative && (
+              <button type="button" className="icon-btn" aria-label={t('Share {file}', { file: job.file })} onClick={() => shareJob(job).catch((e: Error) => setErr(e.message))}>
+                <ShareIcon />
+              </button>
+            )}
+            {picture && !isNative && (
               <button type="button" className="icon-btn" aria-label={t('Copy the picture {file}', { file: job.file })} title={t('Copy the picture (then Ctrl+V in Discord or a chat)')} onClick={copy}>
                 <CopyIcon />
               </button>
@@ -202,6 +215,16 @@ export function QueueRail() {
   const [menu, setMenu] = useState(false);
 
   const open = hover || focus || pinned || menu;
+  const closeAll = () => {
+    setPinned(false);
+    setHover(false);
+    setFocus(false);
+  };
+  // Phones: the drawer covers the page, so going to another page (a job's tool link) closes it,
+  // and so does the Back button.
+  const { pathname } = useLocation();
+  useEffect(closeAll, [pathname]);
+  useOverlay(open && (pinned || focus), closeAll);
   const active = jobs.filter((j) => j.status === 'queued' || j.status === 'running').length;
   const ids = jobs.map((j) => j.id).join(',');
   // Drop the ready-made drag URLs of jobs that left the queue.
@@ -227,8 +250,10 @@ export function QueueRail() {
       <aside
         className={`rail${open ? ' open' : ''}${open && !pinned ? ' floating' : ''}`}
         aria-label={t('Queue')}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
+        // A mouse opens it by pointing at it; a finger only by tapping the button (a tap also sends
+        // mouse-enter, which would keep it open after a second tap meant to close it).
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
         // A dragged result closes the floating panel, so it doesn't cover where the file goes.
         onDragStart={() => setHover(false)}
         onFocus={(e) => {
@@ -275,7 +300,13 @@ export function QueueRail() {
           ))}
           {open && jobs.length === 0 && <li className="rail-empty">{t('Queue is empty.')}</li>}
         </ul>
-        {open && jobs.some((j) => j.status === 'done') && <p className="rail-tip">{t('Drag a finished file into another tool, or use ↗ to open it there. Pictures for Discord or a chat: copy them and paste with Ctrl+V.')}</p>}
+        {open && jobs.some((j) => j.status === 'done') && (
+          <p className="rail-tip">
+            {isNative
+              ? t('Tap ↗ to open a finished file in another tool, or share it to Discord or a chat.')
+              : onTouch(t('Tap ↗ to open a finished file in another tool.'), t('Drag a finished file into another tool, or use ↗ to open it there. Pictures for Discord or a chat: copy them and paste with Ctrl+V.'))}
+          </p>
+        )}
       </aside>
     </div>
   );

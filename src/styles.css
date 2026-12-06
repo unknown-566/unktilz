@@ -1352,7 +1352,8 @@ textarea,
   border-radius: 8px;
   border: 1px solid var(--chip-line);
   background: var(--bg);
-  font-size: calc(15px * var(--text-scale, 1));
+  /* --field-min is 16px on phones (iPhones zoom into smaller fields); a tool's own size still wins. */
+  font-size: max(var(--field-min, 0px), calc(15px * var(--text-scale, 1)));
   min-width: 0;
   transition: border-color 150ms ease;
 }
@@ -1365,7 +1366,7 @@ textarea,
 .input.mono,
 .textarea.mono {
   font-family: var(--mono);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: max(var(--field-min, 0px), calc(14px * var(--text-scale, 1)));
 }
 .textarea {
   padding: 12px;
@@ -10879,20 +10880,137 @@ a.btn[aria-disabled='true'] {
   }
 }
 
-@media (max-width: 700px) {
-  /* 16px in fields: with less, iPhones zoom the page in on every tap into one. */
-  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
-  select,
-  textarea {
-    font-size: 16px;
+/* Only a phone's search has the close button. */
+.cmdk-close {
+  display: none;
+}
+
+/* After a tap, a touch screen keeps the element "hovered": the lift and glow would stay stuck there. */
+@media (hover: none) {
+  .card:hover {
+    border-color: var(--line);
+    transform: none;
+    box-shadow: none;
   }
-  /* Finger-sized targets where the desktop ones are small. */
+  .card:hover::before,
+  .card:hover .card-glow {
+    opacity: 0;
+  }
+  .card:hover .card-art {
+    opacity: 0.1;
+    transform: rotate(-10deg);
+  }
+  .rel:hover {
+    border-color: var(--line);
+    background: var(--surface);
+    transform: none;
+  }
+  .card:active {
+    transform: scale(0.99);
+  }
+  .rel:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (max-width: 700px) {
+  /* ---- what sits at the bottom of the screen, so nothing covers anything else ----
+     --bottom-ui: the height taken there besides the queue button (the preview sheet's bar). */
+  :root {
+    --bottom-ui: 0px;
+    /* 16px in fields: with less, iPhones zoom the page in on every tap into one (.input etc. use it). */
+    --field-min: 16px;
+  }
+  body:has(.wb-sheet) {
+    --bottom-ui: 52px;
+  }
+  .rail:not(.open) {
+    bottom: calc(16px + var(--bottom-ui) + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.wb-sheet.open) .rail:not(.open) {
+    display: none;
+  }
+  .saved-toast {
+    bottom: calc(88px + var(--bottom-ui) + env(safe-area-inset-bottom, 0px));
+  }
+  .update-notice {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    bottom: calc(88px + var(--bottom-ui) + env(safe-area-inset-bottom, 0px));
+  }
+  /* The Run bar stays over the sheet's bar, and its buttons keep clear of the queue button. */
+  .run-bar.sticky {
+    bottom: var(--bottom-ui);
+    padding-right: 72px;
+  }
+
+  /* Bare fields without the site's classes; weak (:where), so a tool's own bigger size wins. */
+  :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, textarea) {
+    font-size: max(16px, calc(15px * var(--text-scale, 1)));
+  }
+
+  /* ---- finger-sized targets where the desktop ones are small ---- */
   .crumbs a.crumb-home {
     margin: -10px -8px -10px -10px;
     padding: 10px;
   }
+  .btn-sm,
+  .theme-btn,
+  .rail-ghost,
   .en-item,
-  .mini-toolbar .seg button {
+  .mini-toolbar .seg button,
+  .line-tools .seg button {
+    min-height: 40px;
+  }
+  .icon-btn {
+    width: 40px;
+  }
+  .pin-title {
+    width: 40px;
+    height: 40px;
+  }
+  .check {
+    min-height: 40px;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+  }
+  .link-btn {
+    min-height: 40px;
+    padding: 0 2px;
+  }
+  .saved-actions button {
+    width: 40px;
+    height: 40px;
+  }
+  .give-dye {
+    width: 40px;
+    height: 40px;
+  }
+  .pick-chip button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .rp-x {
+    width: 40px;
+    height: 40px;
+  }
+  .chip-x {
+    width: 26px;
+    height: 26px;
+  }
+  .chip-x::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  .sk-history {
+    height: 200px;
+  }
+  .sk-history button,
+  .sk-history li {
     min-height: 40px;
   }
   .mini-toolbar .swatch-btn,
@@ -10908,14 +11026,203 @@ a.btn[aria-disabled='true'] {
   .cp-range {
     height: 28px;
   }
+  .cp-hue {
+    height: 32px;
+  }
+  .gr-dirs {
+    grid-template-columns: repeat(3, 44px);
+  }
   .gr-dirs .btn {
-    min-width: 40px;
-    min-height: 40px;
+    min-height: 44px;
+  }
+  /* Small handles get an invisible ring around them that the finger can catch. */
+  .gr-handle::after,
+  .sc-handle::after,
+  .pg-cut::after,
+  .pg-icon::after,
+  .gm-handle::before,
+  .gm-show-handle::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  .pg-icon {
+    position: relative;
+  }
+  .gm-handle::before,
+  .gm-show-handle::before {
+    inset: -4px -14px;
+  }
+
+  /* ---- rows of choices: one row that scrolls sideways instead of three or four lines ---- */
+  .chips-row,
+  .crop-ratios {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 2px 16px;
+  }
+  .chips-row::-webkit-scrollbar,
+  .crop-ratios::-webkit-scrollbar {
+    display: none;
+  }
+  .chips-row > *,
+  .crop-ratios > * {
+    flex: none;
+  }
+
+  /* ---- a result on one line (a command, a UUID): it wraps, and Copy goes under it, full width ---- */
+  .out {
+    flex-direction: column;
+  }
+  .out pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .out > .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .panel-title {
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- a finished file: the buttons go to their own row instead of running off the screen ---- */
+  .result:has(> .btn-sm) {
+    flex-wrap: wrap;
+  }
+  .result:has(> .btn-sm) > .result-body {
+    flex-basis: calc(100% - 140px);
+  }
+  .result > .icon-btn {
+    order: 1;
+  }
+  .result > .btn-sm {
+    order: 2;
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+
+  /* ---- tool page: the heading takes less of the first screen ---- */
+  .tool-wrap {
+    gap: 20px;
+  }
+  .tool-head {
+    gap: 8px;
+  }
+  .title-row {
+    gap: 10px;
+  }
+  .tool-desc {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+  .tool-desc.clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .desc-more {
+    align-self: flex-start;
+    min-height: 32px;
+    margin-top: -6px;
+    font-size: calc(13px * var(--text-scale, 1));
+  }
+
+  /* ---- search: the whole screen, with a close button (no Esc key on a phone) ---- */
+  .cmdk {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .cmdk-body {
+    height: 100%;
+  }
+  .cmdk-search {
+    padding: 8px 8px 8px 16px;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+  .cmdk-close {
+    display: flex;
+  }
+  .cmdk-foot {
+    display: none;
+  }
+  .cmdk-list {
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---- "Open in…": a sheet from the bottom instead of a menu beside the button ---- */
+  .open-in-menu {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0;
+    min-width: 0;
+    max-width: none;
+    max-height: 70dvh;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+  }
+  .open-in-menu > * {
+    min-height: 44px;
+  }
+
+  /* ---- picking an item or block (Pickers.tsx): room to type, and the list stays above the keyboard ---- */
+  .combo .input {
+    padding-right: min(150px, 40%);
+    scroll-margin-top: 72px;
+  }
+  .combo .input[aria-expanded='true'] {
+    padding-right: 12px;
+  }
+  .combo-id {
+    max-width: 38%;
+  }
+  .combo-list {
+    max-height: 40dvh;
+  }
+  .combo-list li {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  /* ---- home: the star of a "recently used" row sits in the middle of the row ---- */
+  .card-wrap.quick-item > .pin {
+    top: 50%;
+    margin-top: -20px;
+  }
+
+  /* ---- settings: your own theme in one column ---- */
+  .ct-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ct-row {
+    grid-template-columns: 40px minmax(0, 1fr) 100px;
+  }
+  .ct-row > :nth-child(4) {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .ct-row input[type='color'] {
+    height: 40px;
+  }
+  .theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 }
 
 /* ---- workbench preview: a sheet at the bottom of a phone's screen (Workbench.tsx) ---- */
-.wb-handle {
+.wb-handle,
+.wb-backdrop {
   display: none;
 }
 .wb-sheet-body {
@@ -10948,24 +11255,68 @@ a.btn[aria-disabled='true'] {
     flex: none;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: 100%;
+    align-items: stretch;
     height: 52px;
-    padding: 0;
+    padding: 6px 12px 0;
+    touch-action: none;
+    user-select: none;
+  }
+  .wb-grip {
+    align-self: center;
+    flex: none;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--chip-line);
+  }
+  .wb-bar {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wb-toggle {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
     border: 0;
     background: transparent;
     color: var(--muted);
     font-family: var(--mono);
     font-size: calc(12px * var(--text-scale, 1));
-    touch-action: none;
+    text-align: left;
   }
-  .wb-grip {
-    width: 40px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--chip-line);
+  .wb-title {
+    flex: none;
+  }
+  .wb-title::before {
+    content: '▲ ';
+    font-size: 0.8em;
+  }
+  .wb-side.open .wb-title::before {
+    content: '▼ ';
+  }
+  .wb-peek {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--fg);
+    font-size: calc(13px * var(--text-scale, 1));
+  }
+  .wb-action {
+    flex: none;
+    display: flex;
+    gap: 6px;
+  }
+  .wb-action .btn {
+    min-height: 36px;
   }
   .wb-sheet .wb-sheet-body {
     display: flex;
@@ -10974,17 +11325,20 @@ a.btn[aria-disabled='true'] {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 12px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 12px calc(20px + env(safe-area-inset-bottom, 0px));
   }
-  /* Room for the bar under the editor, and the queue button sits above the bar. */
+  /* Tapping beside the open sheet closes it. */
+  .wb-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 54;
+    background: rgba(0, 0, 0, 0.4);
+    animation: fadeIn 200ms var(--ease-out);
+  }
+  /* Room for the bar under the editor. */
   .workbench:has(.wb-sheet) {
     padding-bottom: 40px;
-  }
-  body:has(.wb-sheet) .rail:not(.open) {
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-  }
-  body:has(.wb-sheet.open) .rail:not(.open) {
-    display: none;
   }
 }
 

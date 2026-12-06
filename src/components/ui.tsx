@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, ty
 import { RollingNumber } from './bits/RollingNumber';
 import { Help } from './Help';
 import { t } from '../lib/i18n-core';
+import { autoFocusOnDesktop, codeInput, signedInput } from '../lib/touch';
 
 export function Panel({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   const id = useId();
@@ -207,8 +208,9 @@ export function Output({ label, value, multiline }: { label: string; value: stri
       <span className="field-label" id={id}>
         {label}
       </span>
-      <div className="out">
-        <pre aria-labelledby={id} style={multiline ? undefined : { whiteSpace: 'pre', wordBreak: 'normal' }}>
+      {/* One line on a computer; on a phone (styles: .out-line) it wraps and Copy goes under it. */}
+      <div className={`out${multiline ? '' : ' out-line'}`}>
+        <pre aria-labelledby={id}>
           {value || ' '}
         </pre>
         <CopyButton text={value} />
@@ -239,6 +241,8 @@ export function NumberField({
   step,
   placeholder,
   help,
+  signed,
+  enterKeyHint = 'done',
 }: {
   label: string;
   value: string;
@@ -248,6 +252,9 @@ export function NumberField({
   step?: number;
   placeholder?: string;
   help?: string;
+  /** Can be negative (coordinates): phone number keyboards often have no minus key, so these get the text keyboard. */
+  signed?: boolean;
+  enterKeyHint?: 'done' | 'next' | 'go' | 'search';
 }) {
   const id = useId();
   return (
@@ -256,8 +263,8 @@ export function NumberField({
       <input
         id={id}
         className="input mono"
-        type="number"
-        inputMode="numeric"
+        {...(signed ? signedInput : { type: 'number', inputMode: 'numeric' as const })}
+        enterKeyHint={enterKeyHint}
         value={value}
         min={min}
         max={max}
@@ -277,14 +284,22 @@ export function TextField({
   mono,
   autoFocus,
   help,
+  code = mono,
+  inputMode,
+  enterKeyHint = 'done',
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   mono?: boolean;
+  /** Focuses on load on a computer only: on a phone the keyboard would cover the page. */
   autoFocus?: boolean;
   help?: string;
+  /** Text that must stay as typed (names, seeds, addresses): no capital letter, no autocorrect. On for mono fields. */
+  code?: boolean;
+  inputMode?: 'text' | 'url' | 'email' | 'numeric' | 'decimal' | 'search';
+  enterKeyHint?: 'done' | 'next' | 'go' | 'search';
 }) {
   const id = useId();
   return (
@@ -295,9 +310,10 @@ export function TextField({
         className={`input${mono ? ' mono' : ''}`}
         value={value}
         placeholder={placeholder}
-        spellCheck={false}
-        autoComplete="off"
-        autoFocus={autoFocus}
+        {...(code ? codeInput : ({ spellCheck: false, autoComplete: 'off' } as const))}
+        inputMode={inputMode}
+        enterKeyHint={enterKeyHint}
+        autoFocus={autoFocus && autoFocusOnDesktop}
         onChange={(e) => onChange(e.target.value)}
       />
     </div>

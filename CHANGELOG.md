@@ -2,6 +2,40 @@
 
 What changed in each version of unktilz. Version numbers go up like this: the middle number for new features, the last number for fixes.
 
+## [1.30.0] - 2026-12-06
+
+- Phones: the preview sheet closes with a tap beside it, and the phone's Back button closes what's open first
+- Phones: search fills the screen and has a close button
+- Phones: results like commands wrap, with a big Copy button under them
+- In the app: share finished files straight to Discord or a chat, and several results save as separate files instead of a .zip
+- Bigger buttons and handles for fingers all over the site, and long tool descriptions fold to two lines
+
+### Added
+- The phone's Back button first closes the newest thing open on top: the search, the queue drawer, the preview sheet or the "Open in…" menu. Only then does it go back a page.
+- In the app, finished files in the queue and in a tool's results have a Share button that opens Android's share sheet (Discord, chats, Drive…). It takes the place of "copy picture", which the app can't do.
+- The preview sheet's bar can show a short result and the tool's main button (used by the tools in the next versions), and can open by itself the first time there's a result. A dimmed backdrop behind the open sheet closes it with a tap.
+- Phones: search covers the whole screen, with a × to close it; the keyboard's Enter key says "Go".
+- Phones: a long tool description shows two lines and a "more" button, so the tool starts higher up the screen.
+
+### Changed
+- In the app, a job with several results saves each file to Documents/unktilz instead of one .zip, and the bubble offers to share them all.
+- Phones: one-line results (commands, UUIDs, coordinates) wrap instead of scrolling sideways, and Copy is a full-width button under them.
+- Phones: finger-sized small buttons (small buttons, ×, the star by a tool's name, check boxes, link buttons, saved items, dye colours, the resource pack's ×, history steps) and an invisible ring around small handles (gradient stops, colour picker, GIF trim, PDF page tools). The colour picker's hue bar is taller.
+- Phones: rows of chips (picked blocks, crop ratios) are one row that scrolls sideways.
+- Phones: "Open in…" comes up from the bottom of the screen; the queue button, the saved bubble, the update card and sticky Run bars keep clear of the preview bar and of each other.
+- Phones: item and block search fields leave room to type, their list is shorter and finger-sized, and the field moves to the top when the keyboard opens.
+- Phones: Settings' own theme editor is one column and the themes are three in a row. The Ctrl+K line is left out on touch screens, and the app explains where results are saved instead of Chrome's download question.
+- Fields for codes, seeds and keys can turn off capitals, autocorrect and spell check, and number fields for coordinates can take a minus sign (used by the tools in the next versions). Fields no longer jump into focus (and open the keyboard) on touch screens.
+- File type lists under the file button are shortened on touch screens.
+
+### Fixed
+- The queue's "Open in…" menu could open partly off the screen.
+- On touch screens a second tap on the queue button closes the drawer again, and the drawer closes when you go to another page.
+- After a tap, tool cards and related tools no longer stay lifted and glowing on touch screens.
+- The recently used tools' star on the home page sits in its row on phones.
+- Phones: text fields keep 16px text without overriding tools that use bigger text (bitwise, unit converter).
+- A number option in a file tool can be cleared while typing; it falls back to its smallest value when you leave it.
+
 ## [1.29.0] - 2026-12-01
 
 - unktilz as an Android app (APK): build it with `npm run android:apk` and install it on your phone

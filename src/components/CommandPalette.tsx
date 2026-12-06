@@ -6,6 +6,7 @@ import { SearchIcon } from './icons';
 import { ToolIcon } from './toolArt';
 import { getLang, t } from '../lib/i18n-core';
 import { switchLang } from '../lib/switchLang';
+import { useOverlay } from '../lib/overlays';
 import { THEME_IDS, setTheme, themeName, useCustomThemes, useTheme, type ThemeChoice } from '../lib/theme';
 
 /**
@@ -46,6 +47,7 @@ export function CommandPaletteHost() {
     () => false,
   );
   const dialog = useRef<HTMLDialogElement>(null);
+  useOverlay(shown, closePalette);
 
   useEffect(() => {
     const d = dialog.current;
@@ -164,8 +166,12 @@ function Palette() {
       <div className="cmdk-search">
         <SearchIcon />
         <input
+          // Opening search means typing, on a phone too (the keyboard is what's wanted here).
           autoFocus
-          type="text"
+          type="search"
+          enterKeyHint="go"
+          autoCapitalize="off"
+          autoCorrect="off"
           role="combobox"
           aria-expanded="true"
           aria-controls="cmdk-list"
@@ -193,6 +199,10 @@ function Palette() {
           {/* i18n-ignore */}
           esc
         </span>
+        {/* On a phone there's no Esc: a close button (the phone CSS shows it, and hides the key hints). */}
+        <button type="button" className="cmdk-close icon-btn" aria-label={t('Close')} onClick={closePalette}>
+          ×
+        </button>
       </div>
       <div className="cmdk-list" id="cmdk-list" role="listbox" ref={list} aria-label={t('Results')}>
         {items.length === 0 && (

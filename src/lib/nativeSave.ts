@@ -10,7 +10,8 @@ import { t } from './i18n-core';
 
 export const FOLDER = 'unktilz';
 
-export type SaveNotice = { id: number; name: string; uri: string } | { id: number; error: string };
+/** `name` is the file's name, or how many files were saved; `uris` are for the Share button. */
+export type SaveNotice = { id: number; name: string; uris: string[] } | { id: number; error: string };
 const listeners = new Set<(n: SaveNotice) => void>();
 export const onSaveNotice = (l: (n: SaveNotice) => void) => {
   listeners.add(l);
@@ -33,9 +34,9 @@ const CHUNK = 3 * 1024 * 1024;
 /** 'song.mp3' → 'song (2).mp3', like zipOutputs does for names that are taken. */
 const numbered = (name: string, i: number) => (i < 2 ? name : name.replace(/(\.[^.]*)?$/, ` (${i})$1`));
 
-async function exists(path: string) {
+async function exists(path: string, directory = Directory.Documents) {
   try {
-    await Filesystem.stat({ path, directory: Directory.Documents });
+    await Filesystem.stat({ path, directory });
     return true;
   } catch {
     return false;
@@ -53,33 +54,63 @@ async function allowed() {
   }
 }
 
-async function write(path: string, blob: Blob) {
+async function write(path: string, blob: Blob, directory = Directory.Documents) {
   // Big results (videos) go in pieces, so the whole file is never one huge string in memory.
-  await Filesystem.writeFile({ path, data: await base64(blob.slice(0, CHUNK)), directory: Directory.Documents, recursive: true });
+  await Filesystem.writeFile({ path, data: await base64(blob.slice(0, CHUNK)), directory, recursive: true });
   for (let at = CHUNK; at < blob.size; at += CHUNK) {
-    await Filesystem.appendFile({ path, data: await base64(blob.slice(at, at + CHUNK)), directory: Directory.Documents });
+    await Filesystem.appendFile({ path, data: await base64(blob.slice(at, at + CHUNK)), directory });
   }
-  return (await Filesystem.getUri({ path, directory: Directory.Documents })).uri;
+  return (await Filesystem.getUri({ path, directory })).uri;
+}
+
+/** Writes one file under a name that isn't taken yet; its name and address. */
+async function saveOne(blob: Blob, name: string) {
+  let i = 1;
+  while (await exists(`${FOLDER}/${numbered(name, i)}`)) i++;
+  const file = numbered(name, i);
+  return { file, uri: await write(`${FOLDER}/${file}`, blob) };
 }
 
 /** Saves the file and shows the bubble. Never throws: a failure is shown in the bubble too. */
 export async function saveNative(blob: Blob, name: string) {
   try {
     if (!(await allowed())) throw new Error(t('The app isn’t allowed to save files. Allow it in the phone’s settings.'));
-    let i = 1;
-    while (await exists(`${FOLDER}/${numbered(name, i)}`)) i++;
-    const file = numbered(name, i);
-    const uri = await write(`${FOLDER}/${file}`, blob);
-    notify({ name: file, uri });
+    const { file, uri } = await saveOne(blob, name);
+    notify({ name: file, uris: [uri] });
   } catch (e) {
     notify({ error: e instanceof Error ? e.message : String(e) });
   }
 }
 
-export async function shareFile(uri: string) {
+/**
+ * Several results (pages of a PDF as pictures…) are saved as separate files, not a .zip: on a
+ * phone the gallery and other apps open pictures, not zips. One bubble for all of them.
+ */
+export async function saveNativeMany(files: { blob: Blob; name: string }[]) {
   try {
-    await Share.share({ files: [uri] });
+    if (!(await allowed())) throw new Error(t('The app isn’t allowed to save files. Allow it in the phone’s settings.'));
+    const uris: string[] = [];
+    for (const f of files) uris.push((await saveOne(f.blob, f.name)).uri);
+    notify({ name: t('{n} files', { n: files.length }), uris });
+  } catch (e) {
+    notify({ error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+export async function shareFile(uris: string[]) {
+  try {
+    await Share.share({ files: uris });
   } catch {
     /* closed the share sheet */
   }
+}
+
+/**
+ * Straight to another app (Discord, a chat, the gallery) without saving: the files go to the
+ * app's cache, which Android clears by itself, and the phone's share sheet opens.
+ */
+export async function shareBlobs(files: { blob: Blob; name: string }[]) {
+  const uris: string[] = [];
+  for (const f of files) uris.push(await write(`share/${f.name}`, f.blob, Directory.Cache));
+  await shareFile(uris);
 }

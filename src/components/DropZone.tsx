@@ -4,6 +4,12 @@ import { UploadIcon } from './icons';
 import { isTouch, mouseHint } from '../lib/touch';
 import { filesFromDrop, fitsAccept, isFileDrag, useDragged, usePendingFiles } from '../queue/dragFiles';
 
+/** The file types under the button; on a phone a long list is cut short (it ran to 4 lines). */
+const extList = (accept: string[]) => {
+  const exts = accept.filter((a) => a.startsWith('.'));
+  return isTouch && exts.length > 8 ? `${exts.slice(0, 6).join(' ')} +${exts.length - 6}` : exts.join(' ');
+};
+
 /**
  * Where a tool takes its files: drop them here (from the computer or from the queue) or press the
  * button. Every tool that starts from files uses this one, so it looks and works the same everywhere.
@@ -91,7 +97,7 @@ export function DropZone({
       <button type="button" className={more ? 'btn' : 'btn btn-primary'} onClick={() => own.current?.click()}>
         {button}
       </button>
-      {sub !== null && <div className="drop-sub">{sub ?? accept.filter((a) => a.startsWith('.')).join(' ')}</div>}
+      {sub !== null && <div className="drop-sub">{sub ?? extList(accept)}</div>}
       {note && !(isTouch && mouseHint(note)) && <div className="drop-note">{note}</div>}
       {(error || dropError) && (
         <p className="drop-error" role="alert">

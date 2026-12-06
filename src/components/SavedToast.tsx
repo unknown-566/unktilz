@@ -39,7 +39,7 @@ export function SavedToast() {
         {t('Saved to Documents/{folder}', { folder: FOLDER })}
         <small>{notice.name}</small>
       </span>
-      <button type="button" className="saved-toast-btn" onClick={() => void shareFile(notice.uri)}>
+      <button type="button" className="saved-toast-btn" onClick={() => void shareFile(notice.uris)}>
         {t('Share')}
       </button>
     </div>

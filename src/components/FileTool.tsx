@@ -4,9 +4,9 @@ import type { OptionSchema } from '../registry/types';
 import { statusText, useQueue, type Job } from '../queue/store';
 import { useStaging } from '../queue/staging';
 import { getOutputs } from '../queue/blobs';
-import { downloadJob, formatBytes } from '../queue/download';
+import { downloadJob, formatBytes, shareJob } from '../queue/download';
 import { Panel, Segmented, Toggle } from './ui';
-import { CopyIcon, DownloadIcon } from './icons';
+import { CopyIcon, DownloadIcon, ShareIcon } from './icons';
 import { DropZone } from './DropZone';
 import { copyPicture, endOutputDrag, isPictureJob, prepareOutputs, startOutputDrag } from '../queue/dragFiles';
 import { Help } from './Help';
@@ -14,6 +14,43 @@ import { ResultPreview } from './ResultPreview';
 import { prefersReducedMotion } from '../lib/theme';
 import { useLocation } from 'react-router-dom';
 import { plural, t } from '../lib/i18n-core';
+import { isNative } from '../lib/platform';
+import { codeInput } from '../lib/touch';
+
+/**
+ * A number option you can empty while typing: the text is kept as typed and the number goes out
+ * only when it is one (an empty field becomes the smallest value when you leave it).
+ */
+function NumberOpt({ opt, value, set, labelledBy }: { opt: Extract<OptionSchema, { type: 'number' }>; value: number; set: (v: number) => void; labelledBy: string }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => {
+    if (Number(text) !== value) setText(String(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return (
+    <input
+      className="input input-num"
+      type="number"
+      inputMode="numeric"
+      enterKeyHint="done"
+      aria-labelledby={labelledBy}
+      min={opt.min}
+      max={opt.max}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        if (e.target.value.trim() !== '' && Number.isFinite(Number(e.target.value))) set(Number(e.target.value));
+      }}
+      onBlur={() => {
+        if (text.trim() === '' || !Number.isFinite(Number(text))) {
+          const v = opt.min ?? 0;
+          setText(String(v));
+          set(v);
+        }
+      }}
+    />
+  );
+}
 
 function OptionControl({ opt, value, set }: { opt: OptionSchema; value: Opts[string]; set: (v: Opts[string]) => void }) {
   const id = useId();
@@ -62,8 +99,8 @@ function OptionControl({ opt, value, set }: { opt: OptionSchema; value: Opts[str
           aria-labelledby={id}
           value={String(value)}
           placeholder={opt.placeholder}
-          spellCheck={false}
-          autoComplete="off"
+          {...(opt.mono ? codeInput : ({ spellCheck: false, autoComplete: 'off' } as const))}
+          enterKeyHint="done"
           onChange={(e) => set(e.target.value)}
         />
       );
@@ -71,16 +108,7 @@ function OptionControl({ opt, value, set }: { opt: OptionSchema; value: Opts[str
     case 'number':
       control = (
         <div className="range">
-          <input
-            className="input input-num"
-            type="number"
-            inputMode="numeric"
-            aria-labelledby={id}
-            min={opt.min}
-            max={opt.max}
-            value={Number(value)}
-            onChange={(e) => set(e.target.value === '' ? 0 : Number(e.target.value))}
-          />
+          <NumberOpt opt={opt} value={Number(value)} set={set} labelledBy={id} />
           {opt.unit && <span className="mono muted">{opt.unit}</span>}
         </div>
       );
@@ -168,7 +196,14 @@ function ResultRow({ job }: { job: Job }) {
           </div>
         )}
       </div>
-      {isPictureJob(job) && (
+      {/* The app can't put pictures on the clipboard: it shares any result to another app instead. */}
+      {done && isNative && (
+        <button type="button" className="btn btn-sm" onClick={() => shareJob(job).catch((e: Error) => setErr(e.message))}>
+          <ShareIcon size={16} />
+          {t('share')}
+        </button>
+      )}
+      {isPictureJob(job) && !isNative && (
         <button
           type="button"
           className="btn btn-sm"

@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t } from '../../../lib/i18n-core';
+import { isTouch } from '../../../lib/touch';
 
 export type Option = { id: string; name: string };
 
@@ -87,6 +88,8 @@ export function Combo({
         onFocus={() => {
           setOpen(true);
           setHi(0);
+          // On a phone the keyboard comes up over the list: the field goes to the top of the screen.
+          if (isTouch) setTimeout(() => input.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300);
         }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onChange={(e) => {

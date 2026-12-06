@@ -4,6 +4,7 @@ import { GoLink } from '../components/Transition';
 import { UpdateCheck } from '../components/UpdateCheck';
 import { APP_VERSION } from '../lib/updates';
 import { isNative } from '../lib/platform';
+import { isTouch } from '../lib/touch';
 import { LookSection, ThemeSection } from './settings/Looks';
 import { getLang, t, tn } from '../lib/i18n';
 import { switchLang } from '../lib/switchLang';
@@ -77,8 +78,9 @@ export default function Settings() {
           </dd>
           <dt>{t('Your saved things')}</dt>
           <dd>{tn('Only in this browser. {backup} them to keep them safe or move them to another computer.', { backup: <GoLink to="/backup">{t('Back up')}</GoLink> })}</dd>
-          <dt>{t('Search')}</dt>
-          <dd>{tn('{key} or / anywhere opens the search for tools, pages and themes (also the bar at the top).', { key: <kbd className="kbd">{'Ctrl+K' /* i18n-ignore */}</kbd> })}</dd>
+          {/* No keyboard shortcut on a phone: the magnifier at the top is the search there. */}
+          {!isTouch && <dt>{t('Search')}</dt>}
+          {!isTouch && <dd>{tn('{key} or / anywhere opens the search for tools, pages and themes (also the bar at the top).', { key: <kbd className="kbd">{'Ctrl+K' /* i18n-ignore */}</kbd> })}</dd>}
           <dt>{t('Made by')}</dt>
           <dd>
             <a href="https://github.com/unknown-566" target="_blank" rel="noopener noreferrer">
@@ -123,7 +125,9 @@ function AutoDownloadSection() {
         ))}
       </div>
       <p className="note">
-        {t('When a job in the queue is done, the browser saves its result right away, so you don’t have to click download. A job with several results comes as one .zip. It stays in the queue, so you can download it again.')}
+        {isNative
+          ? t('When a job in the queue is done, the app saves its result in Documents/unktilz right away. A job with several results saves each file. It stays in the queue, so you can save it again.')
+          : t('When a job in the queue is done, the browser saves its result right away, so you don’t have to click download. A job with several results comes as one .zip. It stays in the queue, so you can download it again.')}
       </p>
       {ad.mode === 'custom' && (
         <div className="set-dl-tools">
@@ -153,7 +157,7 @@ function AutoDownloadSection() {
           ))}
         </div>
       )}
-      {ad.mode !== 'off' && (
+      {ad.mode !== 'off' && !isNative && (
         <p className="note">
           {t('When several results download one after another, Chrome asks once whether this site may download multiple files. Choose Allow, or only the first one is saved.')}
         </p>
