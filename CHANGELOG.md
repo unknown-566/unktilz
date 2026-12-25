@@ -2,6 +2,21 @@
 
 What changed in each version of unktilz. Version numbers go up like this: the middle number for new features, the last number for fixes.
 
+## [1.33.1] - 2026-12-25
+
+- Bitwise & bit shift: fixed wrong answers in right shifts, rotations and very large shifts
+- The page is clearer: a big result, every bit in its own box, and shifts show which bits leave and which come in
+- You can put ~ before either number, like 5 & ~3
+- When something doesn't fit, it shows the full answer and often a button that fixes it
+
+### Changed
+- Bitwise & bit shift: operators are in two groups with their explanation always visible, examples say what they're for and set their own width and sign, and 64-bit numbers fit the window.
+
+### Fixed
+- Bitwise & bit shift: `>>` on unsigned numbers brings in zeros (240 >> 2 is 60, not 252).
+- Rotating by more than the width works (0x81 rol 9 is 3), and shifting by a huge amount gives 0 instead of starting over.
+- Moving bits by a negative amount is reported as a mistake, and 0xFF no longer "doesn't fit" in 8 signed bits.
+
 ## [1.33.0] - 2026-12-25
 
 - unktilz in Variadex is now a real app with its own window, with no terminal and no browser tab

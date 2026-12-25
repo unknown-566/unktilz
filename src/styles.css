@@ -7971,10 +7971,13 @@ canvas.rs-pic {
   }
 }
 
-/* ---- Bitwise (one expression, worked out below like a sum on paper) ---- */
+/* ---- Bitwise (one expression, its result, and the working bit by bit) ---- */
 .bw {
   display: grid;
   gap: 16px;
+}
+.bw > .panel {
+  min-width: 0;
 }
 .bw-head {
   display: flex;
@@ -8027,18 +8030,30 @@ canvas.rs-pic {
 }
 #bw-hint {
   min-height: 1.5em;
-  margin: 8px 0 14px;
+  margin: 6px 0 10px;
+}
+.bw-cap {
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--muted);
 }
 .bw-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+.bw-opgroup {
+  display: grid;
+  gap: 6px;
+}
+.bw-oprow {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 .bw-op {
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 40px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -8061,36 +8076,44 @@ canvas.rs-pic {
 }
 .bw-sym {
   flex: none;
-  min-width: 3ch;
   font-size: calc(15px * var(--text-scale, 1));
   font-weight: 600;
   color: var(--accent-text);
 }
 .bw-name {
-  font-size: calc(12px * var(--text-scale, 1));
+  font-size: calc(13px * var(--text-scale, 1));
   color: var(--muted);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .bw-op[aria-pressed='true'] .bw-name {
+  color: var(--fg);
+}
+.bw-does {
+  min-height: 1.5em;
+  margin: 10px 0;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.5;
+  color: var(--muted);
+}
+.bw-does b {
   color: var(--fg);
 }
 .bw-examples {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
-  margin-top: 12px;
-  font-size: calc(13px * var(--text-scale, 1));
 }
 .bw-example {
-  padding: 3px 8px;
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
   border: 1px dashed var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: none;
   color: var(--fg);
+  font: inherit;
   font-size: calc(12px * var(--text-scale, 1));
+  text-align: left;
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
@@ -8099,87 +8122,198 @@ canvas.rs-pic {
   border-style: solid;
 }
 
-/* The worked-out sum: sign | decimal | bits | hex, every row on the same columns. */
 .bw-sum {
-  overflow-x: auto;
+  container-type: inline-size;
 }
-.bw-grid {
+.bw-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 32px;
+}
+.bw-form {
   display: grid;
-  grid-template-columns: 2.5ch max-content max-content max-content;
-  align-items: center;
-  column-gap: 22px;
-  row-gap: 6px;
-  width: max-content;
-  margin-bottom: 14px;
-  font-size: calc(15px * var(--text-scale, 1));
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
 }
-.bw-th {
-  font-size: calc(11px * var(--text-scale, 1));
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  text-align: right;
-}
-.bw-grid > .bw-th:last-child,
-.bw-grid > .bw-th:nth-child(4) {
+.bw-form .bw-copy {
+  margin-left: -6px;
+  font-family: var(--mono);
+  font-size: calc(16px * var(--text-scale, 1));
   text-align: left;
 }
-.bw-sign {
-  color: var(--muted);
-  text-align: center;
-  font-weight: 600;
-}
-.bw-eq {
+.bw-main .bw-copy {
+  font-size: calc(32px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.15;
   color: var(--accent-text);
 }
-.bw-dec {
-  justify-self: end;
-  text-align: right;
-  min-width: 4ch;
+.bw-bin .bw-copy {
+  white-space: normal;
 }
-.bw-plain {
-  padding: 0 6px;
+.bw-notes {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bw-notes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
+  font-size: calc(14px * var(--text-scale, 1));
+}
+.bw-fix {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.bw-fix:hover {
+  border-color: var(--accent);
+}
+
+/* The working: sign | bits | value, every row on the same columns. */
+.bw-work {
+  --cell: 22px;
+  display: grid;
+  grid-template-columns: 3ch max-content max-content;
+  align-items: end;
+  gap: 10px 16px;
+  margin: 18px 0 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+}
+/* Few bits: bigger cells, and only as many columns as there are bytes. */
+.bw-work.w8,
+.bw-work.w16 {
+  --cell: 30px;
+}
+.w8 .bw-bits {
+  grid-template-columns: max-content;
+}
+.w16 .bw-bits {
+  grid-template-columns: repeat(2, max-content);
+}
+/* Two lines of bits per number: keep the numbers apart. */
+.bw-work.w64 {
+  row-gap: 22px;
+}
+.w64 .bw-bits {
+  row-gap: 4px;
+}
+.w64 .bw-val {
+  align-self: center;
+}
+.bw-work-cap {
+  grid-column: 1 / -1;
+}
+.bw-sign {
+  align-self: center;
+  color: var(--accent-text);
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 600;
+  text-align: center;
 }
 .bw-shiftby {
-  font-size: calc(13px * var(--text-scale, 1));
+  padding: 4px 0;
+  font-size: calc(14px * var(--text-scale, 1));
 }
 .bw-line {
   grid-column: 1 / -1;
   height: 1px;
   background: var(--line);
-  margin: 4px 0;
 }
 .bw-bits {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: start;
+  gap: 8px 12px;
   font-size: calc(15px * var(--text-scale, 1));
 }
+.bw-byte {
+  display: grid;
+  grid-template-columns: repeat(8, var(--cell));
+}
+.bw-ix {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 0 4px 2px;
+  font-size: calc(10px * var(--text-scale, 1));
+  line-height: 1.2;
+  color: var(--muted);
+}
 .bw-d {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  width: 1.35ch;
-  height: 1.9em;
+  height: 28px;
+  min-height: 0;
   padding: 0;
-  border: 0;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-left-width: 0;
+  border-radius: 0;
   background: none;
   color: var(--muted);
   font: inherit;
   perspective: 80px;
 }
-.bw-d.nib {
-  margin-left: 0.6ch;
+.bw-ix + .bw-d {
+  border-left-width: 1px;
+  border-radius: 6px 0 0 6px;
 }
-.bw-d:nth-child(8n + 1):not(:first-child) {
-  margin-left: 1.3ch;
+.bw-d:last-child {
+  border-radius: 0 6px 6px 0;
+}
+/* A slightly stronger line in the middle: one hex digit on each side. */
+.bw-d:nth-child(5) {
+  border-right-color: color-mix(in srgb, var(--fg) 40%, var(--line));
+}
+.bw-d.one {
+  color: var(--fg);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+.bw-res .bw-d.one {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.bw-d.out,
+.bw-key.out::before {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+}
+.bw-d.out {
+  color: var(--danger);
+}
+.bw-d.in,
+.bw-key.in::before,
+.bw-res .bw-d.in.one,
+.bw-d.round,
+.bw-key.round::before,
+.bw-res .bw-d.round.one {
+  background: color-mix(in srgb, #5aa9ff 28%, transparent);
 }
 .bw-flip {
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);
 }
 .bw-flip:hover {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 .bw-flip:focus-visible {
+  z-index: 1;
   outline: 2px solid var(--accent);
   outline-offset: 0;
 }
@@ -8187,27 +8321,62 @@ canvas.rs-pic {
   display: block;
   animation: bw-flip 280ms var(--ease-out);
 }
-.bw-face.on {
-  color: var(--fg);
-  font-weight: 700;
-}
-.bw-res-bits .bw-face.on {
-  color: var(--accent-text);
-}
 @keyframes bw-flip {
   from {
     transform: rotateX(-90deg);
     opacity: 0.2;
   }
 }
-.bw-ruler .bw-d {
-  height: 1.2em;
-  align-items: end;
+.bw-val {
+  display: grid;
+  justify-items: start;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.2;
 }
-.bw-ix {
-  font-size: calc(10px * var(--text-scale, 1));
+.bw-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.bw-sub .bw-copy {
   color: var(--muted);
-  opacity: 0.8;
+}
+.bw-val.bw-res > .bw-copy {
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.bw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+}
+.bw-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bw-key::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+/* Narrower cells first, then two bytes to a line. */
+@container (max-width: 1080px) {
+  .bw-work:is(.w32, .w64) {
+    --cell: 19px;
+  }
+}
+@container (max-width: 860px) {
+  .bw-work:is(.w16, .w32, .w64) {
+    --cell: 20px;
+  }
+  :is(.w32, .w64) .bw-bits {
+    grid-template-columns: repeat(2, max-content);
+  }
 }
 .bw-copy {
   position: relative;
@@ -8223,17 +8392,11 @@ canvas.rs-pic {
 .bw-copy:hover {
   background: color-mix(in srgb, var(--fg) 7%, transparent);
 }
-.bw-hex {
-  justify-self: start;
-}
-.bw-res {
-  font-weight: 700;
-  color: var(--accent-text);
-}
 .bw-copied {
   position: absolute;
-  left: 50%;
-  bottom: 100%;
+  left: 100%;
+  top: 50%;
+  z-index: 1;
   padding: 2px 6px;
   border-radius: 5px;
   background: var(--fg);
@@ -8241,29 +8404,18 @@ canvas.rs-pic {
   font-family: var(--sans, inherit);
   font-size: calc(11px * var(--text-scale, 1));
   font-weight: 500;
+  line-height: 1.4;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, 4px);
+  transform: translate(-4px, -50%);
   transition:
     opacity var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
 .bw-copied.on {
   opacity: 1;
-  transform: translate(-50%, -2px);
-}
-.bw-extra {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin-bottom: 10px;
-  font-size: calc(13px * var(--text-scale, 1));
-}
-.bw-extra-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  transform: translate(2px, -50%);
 }
 @media (prefers-reduced-motion: reduce) {
   .bw-face,
