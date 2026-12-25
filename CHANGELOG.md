@@ -2,6 +2,18 @@
 
 What changed in each version of unktilz. Version numbers go up like this: the middle number for new features, the last number for fixes.
 
+## [1.33.0] - 2026-12-25
+
+- unktilz in Variadex is now a real app with its own window, with no terminal and no browser tab
+- If you saved things in your browser, the Backup page in the app explains how to bring them over
+- The Video & audio downloader's programs stay installed after an update
+
+### Added
+- Windows app: `unktilz.exe` shows the site in its own window and closes everything when you close it. It remembers its size and place, and links to other sites open in your browser. It needs Microsoft's WebView2, which comes with Windows 11.
+
+### Changed
+- In the app, the update messages point to Variadex. Running the site with `start.bat` works as before.
+
 ## [1.32.0] - 2026-12-25
 
 - Shape generator: dodecahedrons, built layer by layer like the other 3D shapes

@@ -20,6 +20,15 @@ npm run preview   # serve dist/ locally
 - **`start.bat`**: double-click to run the site; the browser opens by itself. If Node.js is missing it offers to install it (winget, Node.js LTS), and the first run installs the dependencies. Closing the black window stops the site. It runs the built site (`vite preview` on port 5173), which is much faster than the development server: `scripts/ensure-build.mjs` rebuilds `dist/` first only when it's missing, a source file is newer than the last build, or `package.json` has another version (so the first start after an update takes about half a minute). `start.bat dev` runs the development server instead.
 - **`update.bat`**: open it to update to the newest version from GitHub and start it. Works for a ZIP download (no Git needed) as well as a `git clone`. It replaces the site's own files (`src/`, `public/`, …) and leaves `node_modules` and any of your own extra files alone.
 
+### Windows app (`unktilz.exe`)
+
+The version in the Variadex launcher is a program with its own window: no browser tab and no terminal. `npm run desktop` builds it into `release/desktop/`, with the .zip for the store next to it (`release/unktilz-<version>-win-x64.zip`).
+
+- `desktop/Program.cs` is compiled with the C# compiler that comes with Windows (.NET Framework 4.8, C# 5), so nothing needs installing. It starts `vite preview` with its own `node.exe`, hidden, on port 5173, shows the site with [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (part of Windows 11, and on most Windows 10 computers), and stops the server when the window closes. If `start.bat` is already running the site, it shows that one. Opening it a second time brings the open window to the front.
+- Links to other sites open in the default browser. Saved items, the window's place and the downloader's programs are in `%LOCALAPPDATA%\unktilz`, because every update replaces the app's own folder.
+- `isApp` (`src/lib/platform.ts`) is true in the app, for texts that differ there.
+- `scripts/desktop.mjs` downloads Node and the WebView2 files once into `vendor/desktop/` and checks them against fixed checksums. To move to a newer version, change its number and checksum at the top of the script.
+
 ### Windows: folder paths with `&`
 
 npm’s launcher scripts break when the folder path contains `&` (e.g. `Minecraft & games\unktilz-main`): you get “… is not recognized as an internal or external command” and “Cannot find module …\vite\bin\vite.js”. `start.bat` works around it by starting Vite with `node` directly; for `npm run …` commands, move the folder to a path without `&`.

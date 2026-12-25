@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { APP_VERSION, dismissedVersion, dismissUpdate, useUpdateStatus } from '../lib/updates';
-import { t, tn } from '../lib/i18n';
+import { t } from '../lib/i18n';
+import { UpdateHow } from './UpdateHow';
 import { GoLink } from './Transition';
 
 /**
@@ -24,7 +25,7 @@ export function UpdateNotice() {
         {t('Version {v} is out.', { v: update.latest })} <span className="muted mono">{t('(you have {v})', { v: APP_VERSION })}</span>
       </p>
       <p className="update-notice-text">
-        {tn('To update, close the site’s window and open {file} in the unktilz folder. Your saved things stay.', { file: <span className="mono">{'update.bat' /* i18n-ignore */}</span> })}
+        <UpdateHow />
       </p>
       <div className="update-notice-actions">
         <GoLink to="/changelog" className="btn btn-primary" onClick={later}>

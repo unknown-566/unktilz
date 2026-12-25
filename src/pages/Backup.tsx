@@ -5,6 +5,7 @@ import { saveBlob } from '../queue/download';
 import { loadSaved as loadSkinEditor, save as saveSkinEditor } from '../tools/minecraft/skin-editor/load';
 import { getTool } from '../registry';
 import { plural, t } from '../lib/i18n-core';
+import { isApp } from '../lib/platform';
 
 type Backup = {
   format: 'unktilz-backup';
@@ -146,7 +147,9 @@ export default function Backup() {
             ))}
           </ul>
         )}
-        <p className="note">{t('Saved things are tied to the site’s address (like localhost:5173). start.bat always opens the same address, so they stay after an update.')}</p>
+        <p className="note">{isApp
+            ? t('Saved things stay in the app after an update. If you used unktilz in your browser before, leave this app open and go to localhost:5173/backup in that browser. Download the backup there, then load it here.')
+            : t('Saved things are tied to the site’s address (like localhost:5173). start.bat always opens the same address, so they stay after an update.')}</p>
       </section>
     </div>
   );

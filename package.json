@@ -1,7 +1,7 @@
 {
   "name": "unktilz",
   "private": true,
-  "version": "1.32.0",
+  "version": "1.33.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "build:cubiomes": "node scripts/build-cubiomes.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
+    "desktop": "node scripts/desktop.mjs",
     "android:apk": "node scripts/android.mjs apk",
     "android:sync": "node scripts/android.mjs sync",
     "android:open": "node scripts/android.mjs open",

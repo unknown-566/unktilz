@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Markdown } from '../lib/markdown';
 import { APP_VERSION, changelogSections, checkForUpdate, compareVersions, remoteChangelog, type ChangelogSection } from '../lib/updates';
-import { t, tn } from '../lib/i18n';
+import { t } from '../lib/i18n';
+import { UpdateHow } from './UpdateHow';
 
 type Check = { state: 'idle' | 'checking' | 'error' } | { state: 'done'; latest: string; newer: ChangelogSection[] };
 
@@ -44,7 +45,7 @@ export function UpdateCheck() {
         <div role="status" className="update-box">
           <p>
             <b>{t('Version {v} is out.', { v: check.latest })}</b>{' '}
-            {tn('To update, close the site’s window and open {file} in the unktilz folder. Your saved things stay.', { file: <span className="mono">{'update.bat' /* i18n-ignore */}</span> })}
+            <UpdateHow />
           </p>
           {check.newer.map((s) => (
             <div key={s.version} className="changelog-entry">

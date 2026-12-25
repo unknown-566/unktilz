@@ -85,7 +85,8 @@ const KEEP_MS = 6 * 3600_000;
 
 export function downloader(): Plugin {
   let root = process.cwd();
-  const bin = () => join(root, 'bin');
+  // (unktilz.exe keeps the programs outside its folder, which every update replaces.)
+  const bin = () => process.env.UNKTILZ_BIN || join(root, 'bin');
   const work = join(tmpdir(), 'unktilz-dl');
   const jobs = new Map<string, Job>();
   let install: InstallState = { running: false, progress: 0 };

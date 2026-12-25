@@ -285,6 +285,7 @@ export default {
     'Nepodařilo se spojit s GitHubem. Zkontrolujte připojení k internetu a zkuste to znovu.',
   'You’re up to date ({v} is the newest).': 'Máte nejnovější verzi ({v}).',
   'Version {v} is out.': 'Vyšla verze {v}.',
+  'To update, close unktilz and update it in Variadex. Your saved things stay.': 'Pro aktualizaci zavřete unktilz a aktualizujte ho ve Variadexu. Uložené věci zůstanou.',
   'To update, close the site’s window and open {file} in the unktilz folder. Your saved things stay.':
     'Pro aktualizaci zavřete okno webu a ve složce unktilz otevřete {file}. Uložené věci zůstanou.',
   'What changed': 'Co se změnilo',
@@ -306,6 +307,8 @@ export default {
     'Načtení zálohy přidá, co v ní je: uložené položky se sloučí a rozdělaná práce se doplní jen tam, kde žádnou nemáte.',
   "What's saved": 'Co je uložené',
   '// saved in this browser': '// uložené v tomto prohlížeči',
+  'Saved things stay in the app after an update. If you used unktilz in your browser before, leave this app open and go to localhost:5173/backup in that browser. Download the backup there, then load it here.':
+    'Uložené věci v aplikaci po aktualizaci zůstanou. Pokud jste unktilz dřív používali v prohlížeči, nechte aplikaci otevřenou a v tom prohlížeči otevřete localhost:5173/backup. Tam si stáhněte zálohu a pak ji načtěte tady.',
   'Saved things are tied to the site’s address (like localhost:5173). start.bat always opens the same address, so they stay after an update.':
     'Uložené věci jsou vázané na adresu webu (třeba localhost:5173). start.bat otevírá vždy stejnou adresu, takže po aktualizaci zůstanou.',
 
