@@ -136,14 +136,25 @@ export function PageGrid({ items, thumbs, selected, onSelect, onMove, actions, c
     }
   };
 
-  // While dragging near the top or bottom of the window, the page scrolls.
+  // While dragging near the top or bottom of the page area, it scrolls (the window itself doesn't:
+  // the site scrolls inside #scroll, under the header).
   useEffect(() => {
-    if (!drag) return;
+    const area = document.getElementById('scroll');
+    if (!drag || !area) return;
     let raf = 0;
     const tick = () => {
       const edge = 70;
-      const dy = drag.y < edge ? -(edge - drag.y) / 3 : drag.y > window.innerHeight - edge ? (drag.y - (window.innerHeight - edge)) / 3 : 0;
-      if (dy) window.scrollBy(0, dy);
+      const { top, bottom } = area.getBoundingClientRect();
+      const over = drag.y < top + edge ? drag.y - (top + edge) : drag.y > bottom - edge ? drag.y - (bottom - edge) : 0;
+      if (over) {
+        const before = area.scrollTop;
+        area.scrollBy(0, Math.max(-edge, Math.min(edge, over)) / 3);
+        // The pages moved under a mouse that stands still: mark the new place.
+        if (area.scrollTop !== before) {
+          const to = dropAt(drag.x, drag.y);
+          if (to !== drag.to) setDrag({ ...drag, to });
+        }
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

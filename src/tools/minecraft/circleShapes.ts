@@ -3,7 +3,7 @@
  * length) and, for 3D shapes, h layers counted from the bottom.
  */
 
-export type Shape = 'circle' | 'polygon' | 'star' | 'heart' | 'sphere' | 'dome' | 'cylinder' | 'cone' | 'pyramid' | 'torus';
+export type Shape = 'circle' | 'polygon' | 'star' | 'heart' | 'sphere' | 'dome' | 'cylinder' | 'cone' | 'pyramid' | 'torus' | 'dodecahedron';
 export type Fill = 'thin' | 'thick' | 'filled';
 
 export type ShapeParams = {
@@ -21,7 +21,7 @@ export type ShapeParams = {
 };
 
 export const FLAT_SHAPES = ['circle', 'polygon', 'star', 'heart'] as const satisfies readonly Shape[];
-export const SOLID_SHAPES = ['sphere', 'dome', 'cylinder', 'cone', 'pyramid', 'torus'] as const satisfies readonly Shape[];
+export const SOLID_SHAPES = ['sphere', 'dome', 'cylinder', 'cone', 'pyramid', 'torus', 'dodecahedron'] as const satisfies readonly Shape[];
 export const is3d = (s: Shape) => (SOLID_SHAPES as readonly Shape[]).includes(s);
 
 /** Biggest sizes: 3D shapes count every block of every layer. */
@@ -110,6 +110,19 @@ const HEART = (() => {
   return { x1, y0, y1 };
 })();
 
+/**
+ * A regular dodecahedron lying on one of its faces, 1 from its middle to every face. Besides the
+ * floor and the top it has five faces leaning up and five leaning down (their opposites); these are
+ * the directions of the upper five, one of them along z so the shape mirrors left to right.
+ */
+const DODECA_FACES = Array.from({ length: 5 }, (_, k) => {
+  const a = Math.PI / 2 + (2 * Math.PI * k) / 5;
+  return [(2 * Math.cos(a)) / Math.sqrt(5), (2 * Math.sin(a)) / Math.sqrt(5), 1 / Math.sqrt(5)] as const;
+});
+/** How far it reaches along z (to a corner) and x (to an edge); up and down it's 1. */
+const DODECA_Z = Math.sqrt(5) - 1;
+const DODECA_X = DODECA_Z * Math.cos(Math.PI / 10);
+
 /** Whether the block at (x, z) on layer y (0 = bottom) is part of the shape. */
 function insideTest(shape: Shape, p: ShapeParams): (x: number, z: number, y: number) => boolean {
   const { w, l } = p;
@@ -156,6 +169,12 @@ function insideTest(shape: Shape, p: ShapeParams): (x: number, z: number, y: num
         return ((d - middle) / tube) ** 2 + ((y + 0.5 - h / 2) / (h / 2)) ** 2 <= 1;
       };
     }
+    case 'dodecahedron':
+      return (x, z, y) => {
+        const [px, pz, py] = [nx(x) * DODECA_X, nz(z) * DODECA_Z, up(y) * 2 - 1];
+        // Each face and its opposite at once. (The tiny margin keeps blocks right on a face symmetric.)
+        return DODECA_FACES.every(([fx, fz, fy]) => Math.abs(px * fx + pz * fz + py * fy) <= 1 + 1e-9);
+      };
   }
 }
 

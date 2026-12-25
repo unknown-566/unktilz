@@ -51,7 +51,7 @@ export default {
   // ---- Minecraft ----
   'keywords:advanced-server-list': 'seznam serverů profil profily ikona serveru počet hráčů popis serveru generátor',
   'keywords:chunk-finder': 'najít chunk hledat souřadnice region soubor regionu svět',
-  'keywords:circle-generator': 'kruh kruhy koule kopule tvar tvary elipsa válec stavba stavění',
+  'keywords:circle-generator': 'kruh kruhy koule dvanáctistěn kopule tvar tvary elipsa válec stavba stavění',
   'keywords:color-codes': 'barvy barva barevný text barva textu formátování textu chat tučné kurzíva přechod duha',
   'keywords:give-generator': 'příkaz dát předmět předměty očarování očarovaný meč nástroj brnění generátor příkazů',
   'keywords:summon-generator': 'vyvolat příkaz entita entity mob moby jezdec jezdci vesničan obchod obchody armor stand póza hologram plovoucí text creeper boss generátor příkazů',

@@ -2,6 +2,23 @@
 
 What changed in each version of unktilz. Version numbers go up like this: the middle number for new features, the last number for fixes.
 
+## [1.32.0] - 2026-12-25
+
+- Shape generator: dodecahedrons, built layer by layer like the other 3D shapes
+- Organize PDF: the page scrolls again when you drag a page to its top or bottom edge
+- Skin editor: switching to the other skin takes you to the top
+- Updated a library with known security problems
+
+### Added
+- Circle & shape generator: dodecahedron. It stands on one of its twelve faces and starts at a height that keeps its sides even.
+
+### Changed
+- react-router updated to 7.18.7, which fixes two security warnings.
+
+### Fixed
+- Organize PDF: dragging pages near the top or bottom edge scrolls the page, and the drop mark follows along while it does.
+- Skin editor: switching between skins A and B jumps to the top of the page, as it was meant to.
+
 ## [1.31.0] - 2026-12-06
 
 - Phones: every Minecraft tool checked and made comfortable for a finger

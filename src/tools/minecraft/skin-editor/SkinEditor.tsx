@@ -12,6 +12,7 @@ import { fileBase, loadPlayer, loadSaved, save, type Loaded } from './load';
 import type { Settings, ToolId } from './paint';
 import { HistoryPanel, OpenSkin, PartTransfer, Row, Toolbox } from './Panels';
 import { SavedPanel } from '../../../components/SavedPanel';
+import { scrollToTop } from '../../../components/Transition';
 import type { ViewName } from './scene';
 import { TextureView, type Float } from './TextureView';
 import { Viewport3D } from './Viewport3D';
@@ -234,7 +235,7 @@ export default function SkinEditor() {
     setOpening(false);
     setActive(i);
     // The other skin's button sits far down the page; start the switched-to skin at the top.
-    window.scrollTo({ top: 0 });
+    scrollToTop();
   };
 
   const copy = () => {

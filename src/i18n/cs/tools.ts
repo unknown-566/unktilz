@@ -229,8 +229,8 @@ export default {
   'Find the chunk, section and region file (.mca) a block is in.': 'Zjistěte, ve kterém chunku, sekci a souboru regionu (.mca) blok leží.',
   'Circle & shape generator': 'Generátor kruhů a tvarů',
   'circles · spheres · domes': 'kruhy · koule · kopule',
-  'Block-by-block guides for circles, ovals, polygons, stars and hearts, and layer by layer for spheres, domes, cylinders, cones, pyramids and donuts, with block counts.':
-    'Návody blok po bloku pro kruhy, ovály, mnohoúhelníky, hvězdy a srdce a vrstvu po vrstvě pro koule, kopule, válce, kužele, pyramidy a donuty, i s počtem bloků.',
+  'Block-by-block guides for circles, ovals, polygons, stars and hearts, and layer by layer for spheres, domes, cylinders, cones, pyramids, donuts and dodecahedrons, with block counts.':
+    'Návody blok po bloku pro kruhy, ovály, mnohoúhelníky, hvězdy a srdce a vrstvu po vrstvě pro koule, kopule, válce, kužele, pyramidy, donuty a dvanáctistěny, i s počtem bloků.',
   'Color codes & MiniMessage': 'Barevné kódy a MiniMessage',
   'Every color and format code with its MiniMessage tag, plus a converter between the two.': 'Všechny kódy barev a formátování s jejich značkou MiniMessage a převod mezi nimi.',
   'Give command generator': 'Generátor příkazu /give',

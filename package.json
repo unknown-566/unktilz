@@ -1,7 +1,7 @@
 {
   "name": "unktilz",
   "private": true,
-  "version": "1.31.0",
+  "version": "1.32.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -59,7 +59,7 @@
     "qrcode": "1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.6.2",
+    "react-router-dom": "7.18.7",
     "tesseract.js": "7.0.0",
     "tesseract.js-core": "7.0.0",
     "three": "^0.169.0",

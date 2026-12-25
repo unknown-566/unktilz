@@ -33,7 +33,11 @@ const LABEL: Record<Shape, string> = {
   cone: tx('shape|cone'),
   pyramid: tx('shape|pyramid'),
   torus: tx('shape|torus (donut)'),
+  dodecahedron: tx('shape|dodecahedron'),
 };
+
+/** A height that suits the shape: a round dome and a classic step pyramid are half as tall as wide. */
+const heightFor = (s: Shape, w: number) => (s === 'dome' || s === 'pyramid' ? Math.ceil(w / 2) : s === 'dodecahedron' ? Math.max(1, Math.round((w * 5) / 6)) : w);
 
 const clampInt = (s: string, fallback: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(num(s, fallback))));
 
@@ -188,8 +192,7 @@ export default function CircleGenerator() {
   const pick = (s: Shape) => {
     setShape(s);
     setLayer(0);
-    // A height that suits the shape: a round dome and a classic step pyramid are half as tall as wide.
-    if (is3d(s)) setHeight(String(s === 'dome' || s === 'pyramid' ? Math.ceil(w / 2) : w));
+    if (is3d(s)) setHeight(String(heightFor(s, w)));
   };
 
   const room3d = Math.max(260, Math.min(boxW, (typeof window !== 'undefined' ? window.innerHeight : 800) - 300));
@@ -306,7 +309,13 @@ export default function CircleGenerator() {
               onChange={setHeight}
               min={1}
               max={MAX_SOLID}
-              help={shape === 'sphere' ? t('Width, length and height the same make a ball; different ones an egg or a lens.') : undefined}
+              help={
+                shape === 'sphere'
+                  ? t('Width, length and height the same make a ball; different ones an egg or a lens.')
+                  : shape === 'dodecahedron'
+                    ? t('For even sides, keep width and length the same and make the height about 5/6 of that, like 21 × 21 × 18.')
+                    : undefined
+              }
             />
           )}
           {shape === 'torus' && (

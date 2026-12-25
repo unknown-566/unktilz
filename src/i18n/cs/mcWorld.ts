@@ -16,6 +16,9 @@ export default {
   'shape|cone': 'kužel',
   'shape|pyramid': 'pyramida',
   'shape|torus (donut)': 'torus (donut)',
+  'shape|dodecahedron': 'dvanáctistěn',
+  'For even sides, keep width and length the same and make the height about 5/6 of that, like 21 × 21 × 18.':
+    'Aby byly strany stejné, nechte šířku a délku shodné a výšku nastavte asi na 5/6, třeba 21 × 21 × 18.',
   guide: 'návod',
   View: 'Pohled',
   layer: 'vrstva',
