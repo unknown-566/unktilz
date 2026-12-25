@@ -70,6 +70,8 @@ Other file libraries, all loaded only when a job needs them: pdf.js (`pdfjs-dist
 
 ## Android app (APK)
 
+> **No longer supported.** Since 25 December 2026 unktilz is for PCs only. The last Android version is 1.31.0: it can still be downloaded from GitHub Releases, but it won't get updates or fixes. The code and the notes below stay here for anyone who wants to build it themselves; newer versions haven't been tested on Android.
+
 The same site, built and put inside an Android app with [Capacitor](https://capacitorjs.com) (`capacitor.config.ts`, the Android project in `android/`).
 
 1. Install [Android Studio](https://developer.android.com/studio) and open it once, so it downloads the Android SDK. Its own Java is used, so nothing else is needed.
